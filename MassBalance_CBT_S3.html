@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aircraft Mass & Balance — Interactive CBT</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#07111C;--ink2:#0E1D2C;--ink3:#16293C;
+  --sky:#1E7FFF;--sky2:#5AABFF;--sky3:#C0DCFF;
+  --green:#00D68F;--amber:#FFAA00;--red:#FF3D3D;--gold:#F5C842;
+  --border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);
+  --fh:"Syne",sans-serif;--fb:"Nunito",sans-serif;--fm:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--fb);background:var(--ink);color:rgba(255,255,255,0.88);min-height:100vh}
+button{font-family:var(--fb);cursor:pointer;border:none;outline:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--ink2)}::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:2px}
+
+/* HEADER */
+#hdr{height:58px;background:var(--ink2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.hdr-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.hdr-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--sky),#7B4DFF);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hdr-title{font-family:var(--fh);font-size:1rem;font-weight:800;line-height:1}
+.hdr-sub{font-size:0.6rem;color:rgba(255,255,255,0.72);letter-spacing:0.1em;text-transform:uppercase}
+.hdr-prog{flex:1;max-width:340px;margin:0 20px}
+.hdr-prog-lbl{font-size:0.68rem;color:rgba(255,255,255,0.72);margin-bottom:4px;display:flex;justify-content:space-between}
+.prog-bg{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .5s ease;width:0%}
+#audio-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(30,127,255,0.12);border:1px solid rgba(30,127,255,0.25);border-radius:8px;color:var(--sky2);font-size:0.78rem;font-weight:600;transition:all .2s}
+#audio-btn:hover{background:rgba(30,127,255,0.2)}
+#audio-btn.playing{background:rgba(30,127,255,0.22);border-color:var(--sky);box-shadow:0 0 10px rgba(30,127,255,0.25)}
+.wave{display:flex;gap:2px;align-items:center;height:12px}
+.wave span{width:2px;border-radius:1px;background:var(--sky2);height:3px}
+.wave.on span{animation:wv .7s ease-in-out infinite}
+.wave.on span:nth-child(2){animation-delay:.15s}.wave.on span:nth-child(3){animation-delay:.3s}.wave.on span:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:3px}50%{height:12px}}
+
+/* LAYOUT */
+#layout{display:grid;grid-template-columns:252px 1fr;min-height:calc(100vh - 58px)}
+
+/* SIDEBAR */
+#sb{background:var(--ink2);border-right:1px solid var(--border);padding:16px 10px;overflow-y:auto;height:calc(100vh - 58px);position:sticky;top:58px}
+.sb-lbl{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.65);font-weight:700;padding:0 8px 8px}
+.mb{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;background:none;color:rgba(255,255,255,0.8);font-size:0.85rem;font-weight:500;text-align:left;transition:all .15s;margin-bottom:2px;border:1px solid transparent}
+.mb:hover{background:var(--card);color:rgba(255,255,255,0.85)}
+.mb.active{background:rgba(30,127,255,0.1);border-color:rgba(30,127,255,0.22);color:var(--sky2);font-weight:600}
+.mb.done{color:var(--green)}
+.mi{font-size:.95rem;width:20px;text-align:center;flex-shrink:0}
+.ml{flex:1;line-height:1.25}
+.mc{font-size:.75rem;flex-shrink:0}
+.sub-steps{padding:4px 6px 4px 36px;display:none}
+.sub-steps.open{display:block}
+.ss{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:0.75rem;color:rgba(255,255,255,0.65);cursor:pointer;transition:color .15s}
+.ss:hover{color:rgba(255,255,255,0.7)}
+.ss.cur{color:var(--sky2)}
+.ss.done2{color:var(--green)}
+.sd{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.18);flex-shrink:0}
+.ss.cur .sd{background:var(--sky);box-shadow:0 0 5px var(--sky)}
+.ss.done2 .sd{background:var(--green)}
+
+/* MAIN */
+#main{display:flex;flex-direction:column}
+
+/* LESSON BAND */
+#band{background:#0D2140;border-left:5px solid var(--sky);border-bottom:2px solid rgba(30,127,255,0.35);padding:20px 32px;display:flex;align-items:center;justify-content:space-between}
+.band-tag{display:inline-flex;align-items:center;background:rgba(30,127,255,0.28);border:1.5px solid var(--sky);border-radius:999px;padding:4px 14px;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#FFFFFF;margin-bottom:10px}
+.band-title{font-family:var(--fh);font-size:1.55rem;font-weight:800;margin-bottom:6px;color:#FFFFFF;letter-spacing:-0.01em}
+.band-sub{font-size:0.94rem;color:#C8E0FF;font-weight:500;line-height:1.5}
+.band-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.band-meta{font-size:0.8rem;color:#A0BEDE;display:flex;align-items:center;gap:12px}
+.step-pill{font-family:var(--fm);font-size:0.78rem;background:rgba(30,127,255,0.2);border:1px solid rgba(30,127,255,0.4);border-radius:999px;padding:4px 12px;color:#FFFFFF}
+
+/* CANVAS */
+#cv-wrap{padding:24px 32px 0}
+#cw{background:var(--ink2);border:1px solid var(--border);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+canvas{display:block;width:100%;height:auto}
+/* Chapter overlay */
+#overlay{position:absolute;inset:0;background:rgba(7,17,28,0.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;transition:opacity .4s}
+#overlay.hidden{opacity:0;pointer-events:none}
+.ov-num{font-family:var(--fm);font-size:0.68rem;color:var(--sky2);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.ov-title{font-family:var(--fh);font-size:1.8rem;font-weight:800;margin-bottom:6px}
+.ov-sub{font-size:0.92rem;color:rgba(255,255,255,0.82);margin-bottom:22px}
+.ov-btn{padding:12px 28px;background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;border:none;border-radius:12px;font-size:0.95rem;font-weight:800;font-family:var(--fh);cursor:pointer;box-shadow:0 5px 20px rgba(30,127,255,0.4);transition:all .2s}
+.ov-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,0.5)}
+/* Playbar */
+#pb{background:var(--ink3);border-top:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:12px}
+#pplay{width:36px;height:36px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem;flex-shrink:0;box-shadow:0 3px 12px rgba(30,127,255,0.35);transition:all .18s}
+#pplay:hover{transform:scale(1.08)}
+.pb-track{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;cursor:pointer;overflow:hidden}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .2s linear;width:0%}
+#pb-time{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.68);min-width:65px;text-align:right}
+#spd{padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.75);cursor:pointer;transition:all .15s}
+#spd:hover{border-color:var(--sky);color:var(--sky2)}
+
+/* CONTENT */
+#cs{padding:22px 32px;flex:1}
+.cc{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+@keyframes fs{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cc h3{font-family:var(--fh);font-size:1.2rem;font-weight:800;color:#7DD3FF;margin-bottom:12px}
+.cc p{font-size:.94rem;line-height:1.8;color:rgba(255,255,255,0.92);margin-bottom:10px}
+.cc ul{padding-left:18px;margin-bottom:10px}
+.cc li{font-size:.92rem;line-height:1.75;color:rgba(255,255,255,0.90);margin-bottom:6px}
+.cc b{color:#FFFFFF;font-weight:700}
+.cc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
+.cc th{background:rgba(30,127,255,0.18);padding:9px 12px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.85);border-bottom:1px solid var(--border)}
+.cc td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.90)}
+.cal{border-left:4px solid var(--sky);background:rgba(30,127,255,0.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:14px 0;font-size:.92rem;color:rgba(255,255,255,0.95);line-height:1.7}
+.cal.warn{border-left-color:var(--red);background:rgba(255,61,61,0.07)}
+.cal.ok{border-left-color:var(--green);background:rgba(0,214,143,0.07)}
+.ic{background:var(--ink2);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-top:14px}
+.ic-lbl{font-size:.84rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:8px}
+.ic-range{width:100%;height:5px;accent-color:var(--sky);cursor:pointer}
+.ic-val{font-family:var(--fm);font-size:.72rem;color:var(--sky2);margin-top:5px}
+
+/* QUIZ */
+.qc{background:linear-gradient(135deg,rgba(30,127,255,0.09),rgba(123,77,255,0.07));border:1px solid rgba(30,127,255,0.18);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+.ql{display:inline-flex;align-items:center;background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.22);border-radius:999px;padding:2px 10px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:12px}
+.qq{font-family:var(--fh);font-size:1.05rem;font-weight:800;line-height:1.45;color:#fff;margin-bottom:18px}
+.qn{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.70);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;cursor:pointer;text-align:left;font-family:var(--fb);transition:all .16s}
+.opt:hover:not([disabled]){border-color:var(--sky);background:rgba(30,127,255,0.09)}
+.ol{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.78rem;font-weight:700;flex-shrink:0;color:rgba(255,255,255,0.85);transition:all .16s}
+.opt:hover:not([disabled]) .ol{background:var(--sky);border-color:var(--sky);color:#fff}
+.ot{font-size:.92rem;line-height:1.55;color:rgba(255,255,255,0.95);padding-top:1px}
+.opt.correct{border-color:var(--green);background:rgba(0,214,143,0.09)}
+.opt.correct .ol{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:rgba(255,61,61,0.07)}
+.opt.wrong .ol{background:var(--red);border-color:var(--red);color:#fff}
+.opt[disabled]{cursor:not-allowed;opacity:.78}
+.qfb{padding:12px 15px;border-radius:10px;font-size:.86rem;line-height:1.6;font-weight:500;display:none;animation:fs .3s ease}
+.qfb.show{display:block}
+.qfb.ok{background:rgba(0,214,143,0.1);border:1px solid rgba(0,214,143,0.22);color:#00FFB0}
+.qfb.bad{background:rgba(255,61,61,0.08);border:1px solid rgba(255,61,61,0.2);color:#FF8080}
+
+/* FOOTER NAV */
+#fnav{padding:16px 32px;background:var(--ink2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0}
+.bn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:12px;font-size:.86rem;font-weight:700}
+.bp{background:var(--card);border:1px solid var(--border);color:rgba(255,255,255,0.6)}
+.bp:hover:not([disabled]){background:rgba(255,255,255,0.08);color:#fff}
+.bp[disabled]{opacity:.3;cursor:not-allowed}
+.bn2{background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;box-shadow:0 4px 14px rgba(30,127,255,0.38)}
+.bn2:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(30,127,255,0.48)}
+.bn2[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.nav-info{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.72);text-align:center}
+
+/* SCORE */
+.scard{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:36px;text-align:center;margin-bottom:20px}
+.sring{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:2rem;font-weight:800;border:5px solid}
+.sgrd{font-family:var(--fh);font-size:1.5rem;font-weight:800;margin-bottom:5px}
+.smsg{font-size:.92rem;color:rgba(255,255,255,0.82);max-width:380px;margin:0 auto 18px;line-height:1.6}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
+.ritem{background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid var(--border);text-align:left}
+.rq{font-size:.8rem;font-weight:600;margin-bottom:5px;color:rgba(255,255,255,0.82);line-height:1.35}
+
+/* CERT */
+#cert{background:linear-gradient(135deg,#08172A,#102040,#08172A);border:2px solid var(--gold);border-radius:20px;padding:44px;text-align:center;margin:20px 32px;display:none;animation:fs .5s ease;position:relative;overflow:hidden}
+#cert::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(245,200,66,0.07) 0%,transparent 60%);pointer-events:none}
+.ct{font-family:var(--fm);font-size:.72rem;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);margin-bottom:10px}
+.ch{font-family:var(--fh);font-size:1.8rem;font-weight:800;color:#fff;margin-bottom:6px}
+.csub{font-size:.86rem;color:rgba(255,255,255,0.48);margin-bottom:16px}
+.cname{font-family:var(--fh);font-size:1.2rem;font-weight:700;color:var(--gold);margin-bottom:5px}
+.cdt{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.38);margin-bottom:24px}
+.cseal{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#C89010);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 18px;box-shadow:0 0 24px rgba(245,200,66,0.35)}
+
+/* tag */
+.tg{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tg-g{background:rgba(0,214,143,0.1);color:#00FFB0}
+.tg-r{background:rgba(255,61,61,0.09);color:#FF8080}
+
+/* toast */
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ink2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;font-size:.8rem;color:rgba(255,255,255,0.78);box-shadow:0 4px 18px rgba(0,0,0,0.4);z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:280px}
+#toast.show{opacity:1}
+
+/* ═══ FLASHCARD PANEL ════════════════════════════════════════════════════ */
+#fc-panel {
+  display: none;
+  padding: 28px 32px;
+  flex-direction: column;
+  align-items: center;
+  /* Overlay the entire main column */
+  position: fixed;
+  top: 58px;          /* below the header */
+  left: 252px;        /* after the sidebar */
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  background: var(--ink);
+  z-index: 90;
+}
+#fc-panel.open { display: flex; }
+
+/* Card container */
+.fc-wrap {
+  width: 100%;
+  max-width: 740px;
+  min-height: 420px;
+  border-radius: 24px;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 12px 44px rgba(0,0,0,0.55);
+  transition: transform .18s ease, box-shadow .18s ease;
+  margin-bottom: 20px;
+}
+.fc-wrap:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 56px rgba(30,127,255,0.22), 0 0 0 1.5px rgba(30,127,255,0.3);
+}
+
+/* Question face */
+.fc-front {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0D1B3E 0%,#1A2B52 50%,#0D1B2A 100%);
+  border: 1px solid rgba(30,127,255,0.25);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  transition: opacity .32s ease, transform .36s cubic-bezier(.4,0,.2,1);
+}
+.fc-front::before {
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:250px;height:250px;
+  background:radial-gradient(circle,rgba(30,127,255,0.16) 0%,transparent 70%);
+  pointer-events:none;
+}
+.fc-front::after {
+  content:'';position:absolute;bottom:-60px;left:-60px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(123,77,255,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Answer face */
+.fc-back {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0B2545 0%,#163B6E 40%,#1B1E3D 100%);
+  border: 1px solid rgba(0,214,143,0.35);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  transition: opacity .34s ease, transform .38s cubic-bezier(.34,1.4,.64,1);
+  pointer-events: none;
+}
+.fc-back::before {
+  content:'';position:absolute;top:-60px;left:-60px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,rgba(0,214,143,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Revealed state */
+.fc-wrap.revealed .fc-front { opacity:0; transform:translateY(-18px) scale(.97); pointer-events:none; }
+.fc-wrap.revealed .fc-back  { opacity:1; transform:translateY(0) scale(1); pointer-events:all; }
+
+/* Text inside cards */
+.fc-badge {
+  display:inline-flex;align-items:center;gap:6px;padding:3px 12px;
+  border-radius:999px;font-size:0.66rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;margin-bottom:20px;z-index:1;
+}
+.fc-badge.q  { color:#7EB6FF;border:1px solid rgba(126,182,255,.3);background:rgba(30,127,255,.1); }
+.fc-badge.a  { color:#00FFB0;border:1px solid rgba(0,255,176,.3);background:rgba(0,214,143,.1); }
+.fc-badge.easy   { color:#00FFB0;border:1px solid rgba(0,255,176,.28);background:rgba(0,214,143,.08); }
+.fc-badge.medium { color:#FFD060;border:1px solid rgba(255,208,96,.28);background:rgba(255,170,0,.08); }
+.fc-badge.hard   { color:#FF8080;border:1px solid rgba(255,128,128,.28);background:rgba(255,61,61,.08); }
+
+.fc-module-tag {
+  display:inline-flex;align-items:center;padding:5px 14px;
+  border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);font-size:0.72rem;
+  font-weight:600;color:rgba(255,255,255,.48);margin-bottom:16px;z-index:1;
+}
+.fc-q {color:#FFFFFF;
+  font-family:var(--fh);font-size:1.75rem;font-weight:800;
+  line-height:1.35;color:#fff;z-index:1;max-width:620px;
+}
+.fc-a {
+  font-family:var(--fb);font-size:1.45rem;font-weight:700;
+  line-height:1.5;color:#D8FFEE;z-index:1;max-width:620px;margin-bottom:10px;
+}
+.fc-expl {
+  font-size:.9rem;line-height:1.65;color:rgba(200,240,220,.65);
+  margin-top:12px;z-index:1;max-width:580px;font-style:italic;
+}
+.fc-hint {
+  position:absolute;bottom:18px;font-size:.68rem;
+  color:rgba(255,255,255,.2);letter-spacing:.05em;z-index:1;
+}
+.fc-prog-bar {
+  position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:rgba(255,255,255,.05);border-radius:0 0 24px 24px;overflow:hidden;z-index:2;
+}
+.fc-prog-fill {
+  height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);
+  transition:width .4s ease;
+}
+
+/* Reveal button row */
+.fc-reveal-row {
+  display:flex;justify-content:center;margin-bottom:16px;gap:10px;
+}
+#fc-reveal-btn {
+  padding:13px 34px;background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;border-radius:14px;font-size:1rem;font-weight:800;
+  font-family:var(--fh);cursor:pointer;
+  box-shadow:0 5px 20px rgba(30,127,255,.4);transition:all .2s;
+}
+#fc-reveal-btn:hover { transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,.5); }
+#fc-back-btn {
+  padding:13px 34px;background:var(--card);border:1px solid var(--border);
+  color:rgba(255,255,255,.65);border-radius:14px;font-size:1rem;font-weight:700;
+  font-family:var(--fb);cursor:pointer;transition:all .2s;display:none;
+}
+#fc-back-btn:hover { background:rgba(255,255,255,.08);color:#fff; }
+
+/* Nav row */
+.fc-nav {
+  display:flex;align-items:center;gap:10px;width:100%;max-width:740px;margin-bottom:16px;
+}
+.fc-prev {
+  background:none;border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.55);
+  font-size:.95rem;font-weight:600;font-family:var(--fb);cursor:pointer;
+  padding:13px 22px;border-radius:13px;transition:all .16s;flex-shrink:0;
+}
+.fc-prev:hover { background:rgba(255,255,255,.07);color:#fff; }
+.fc-next {
+  flex:1;padding:14px 24px;border-radius:14px;font-size:1.05rem;font-weight:800;
+  font-family:var(--fh);background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;cursor:pointer;text-align:center;
+  box-shadow:0 5px 20px rgba(30,127,255,.38);transition:all .2s;
+}
+.fc-next:hover { transform:translateY(-2px);box-shadow:0 8px 26px rgba(30,127,255,.48); }
+.fc-counter {
+  font-family:var(--fm);font-size:.88rem;font-weight:700;
+  color:rgba(255,255,255,.42);min-width:68px;text-align:center;flex-shrink:0;
+}
+
+/* Rating row */
+.fc-rate-row { display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap; }
+.fc-rbtn {
+  display:flex;align-items:center;gap:7px;padding:11px 24px;border-radius:14px;
+  font-size:.95rem;font-weight:700;cursor:pointer;border:1.5px solid;
+  transition:all .16s;font-family:var(--fb);background:none;
+}
+.fc-rbtn.easy  { color:#00FFB0;border-color:rgba(0,214,143,.3); }
+.fc-rbtn.easy:hover  { background:rgba(0,214,143,.1);transform:translateY(-2px); }
+.fc-rbtn.skip  { color:#FFD060;border-color:rgba(255,208,96,.3); }
+.fc-rbtn.skip:hover  { background:rgba(255,208,96,.09);transform:translateY(-2px); }
+.fc-rbtn.hard  { color:#FF8080;border-color:rgba(255,128,128,.3); }
+.fc-rbtn.hard:hover  { background:rgba(255,61,61,.09);transform:translateY(-2px); }
+
+/* Stats bar */
+.fc-stats {
+  display:flex;gap:0;background:var(--ink2);border:1px solid var(--border);
+  border-radius:16px;padding:16px 24px;max-width:740px;width:100%;
+}
+.fc-stat { flex:1;text-align:center; }
+.fc-stat:not(:last-child) { border-right:1px solid var(--border); }
+.fc-sv { font-family:var(--fm);font-size:2rem;font-weight:800;line-height:1;margin-bottom:3px; }
+.fc-sl { font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.35);font-weight:700; }
+
+/* Chapter filter chips */
+.fc-filters {
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;
+  width:100%;max-width:740px;
+}
+.fc-chip {
+  padding:5px 14px;border-radius:999px;font-size:.72rem;font-weight:600;
+  background:var(--card);border:1px solid var(--border);cursor:pointer;
+  transition:all .15s;color:rgba(255,255,255,.5);
+}
+.fc-chip:hover { border-color:var(--sky);color:var(--sky2); }
+.fc-chip.sel { background:rgba(30,127,255,.12);border-color:var(--sky);color:var(--sky2); }
+
+/* Sidebar flashcard nav item */
+.fc-nav-item {
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;
+  border-radius:9px;background:none;color:rgba(255,255,255,.5);
+  font-size:.8rem;font-weight:500;text-align:left;transition:all .15s;
+  margin-top:8px;border:1px solid transparent;cursor:pointer;font-family:var(--fb);
+}
+.fc-nav-item:hover { background:var(--card);color:rgba(255,255,255,.85); }
+.fc-nav-item.active { background:rgba(0,214,143,.1);border-color:rgba(0,214,143,.22);color:#00FFB0;font-weight:600; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">⚖️</div>
+    <div><div class="hdr-title">Mass &amp; Balance CBT</div><div class="hdr-sub">DGCA Ground Training - Session 3</div></div>
+  </div>
+  <div class="hdr-prog">
+    <div class="hdr-prog-lbl"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pfill"></div></div>
+  </div>
+  <button id="audio-btn" onclick="TTS.toggle()">
+    <div class="wave" id="wave"><span></span><span></span><span></span><span></span></div>
+    <span id="ablbl">▶ Narrate</span>
+  </button>
+</div>
+
+<div id="layout">
+  <!-- SIDEBAR -->
+  <div id="sb"><div class="sb-lbl">Course Modules</div><div id="mlist"></div>
+    <button class="fc-nav-item" id="fc-sb-btn" onclick="FC.open()">🃏 <span style='flex:1'>Flashcards</span><span id="fc-sb-count" style='font-family:var(--fm);font-size:.68rem;background:rgba(0,214,143,.15);color:#00FFB0;padding:1px 7px;border-radius:999px'>7</span></button></div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="band">
+      <div>
+        <div class="band-tag" id="btag">Module 1</div>
+        <div class="band-title" id="btitle">Loading…</div>
+        <div class="band-sub" id="bsub"></div>
+      </div>
+      <div class="band-right">
+        <div class="band-meta">
+          <span id="bmeta">—</span>
+          <div class="step-pill" id="spill">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cv-wrap">
+      <div id="cw">
+        <canvas id="cnv" width="760" height="260"></canvas>
+        <div id="overlay">
+          <div class="ov-num" id="ovnum">MODULE 1 OF 6</div>
+          <div class="ov-title" id="ovtitle">—</div>
+          <div class="ov-sub" id="ovsub">—</div>
+          <button class="ov-btn" id="startbtn" onclick="LMS.start()">▶ Begin Lesson</button>
+        </div>
+        <div id="pb">
+          <button id="pplay" onclick="TTS.toggle()">▶</button>
+          <div class="pb-track" onclick="TTS.seek(event)">
+            <div class="pb-fill" id="pbfill"></div>
+          </div>
+          <span id="pb-time">0:00 / 0:00</span>
+          <button id="spd" onclick="TTS.cycleSpeed()">0.65×</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cs"><div id="body"></div></div>
+
+    <div id="fnav">
+      <button class="bn bp" id="bprev" onclick="LMS.prev()" disabled>← Previous</button>
+      <div class="nav-info" id="navinfo">—</div>
+      <button class="bn bn2" id="bnext" onclick="LMS.next()">Next →</button>
+    </div>
+
+    <div id="cert">
+      <div class="cseal">🏆</div>
+      <div class="ct">Certificate of Completion</div>
+      <div class="ch">Aircraft Mass &amp; Balance</div>
+      <div class="csub">DGCA CPL/ATPL Ground Training — Session 3</div>
+      <div class="cname">Successfully Completed</div>
+      <div class="cdt" id="cdt"></div>
+      <button class="bn bn2" onclick="LMS.restart()" style="margin:0 auto;display:inline-flex">↺ Restart</button>
+    </div>
+  </div>
+</div>
+    <!-- ══ FLASHCARD PANEL ══════════════════════════════════════════════════ -->
+    <div id="fc-panel">
+      <div style="width:100%;max-width:740px;margin-bottom:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="font-family:var(--fh);font-size:1.4rem;font-weight:800">🃏 Flashcards</div>
+          <button class="bn bp" onclick="FC.close()" style="font-size:.8rem;padding:7px 14px">← Back to Lesson</button>
+        </div>
+        <div style="font-size:.82rem;color:rgba(255,255,255,.42);margin-top:4px">Click card or Reveal Answer · Space to flip · ← → navigate · 1 Got It · 2 Review · 3 Hard</div>
+      </div>
+      <div class="fc-filters" id="fc-filters"></div>
+      <div class="fc-wrap" id="fc-card" onclick="FC.flip()">
+        <div class="fc-front" id="fc-front">
+          <div class="fc-badge q">Question</div>
+          <div class="fc-module-tag" id="fc-modtag">Module 1</div>
+          <div class="fc-q" id="fc-qtext">Loading…</div>
+          <div class="fc-hint">✦ tap to reveal answer ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill" style="width:0%"></div></div>
+        </div>
+        <div class="fc-back" id="fc-back">
+          <div class="fc-badge a">Answer</div>
+          <div class="fc-a" id="fc-atext"></div>
+          <div class="fc-expl" id="fc-expl"></div>
+          <div class="fc-hint">✦ tap to see question ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill2" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="fc-reveal-row">
+        <button id="fc-reveal-btn" onclick="event.stopPropagation();FC.flip()">👁 Reveal Answer</button>
+        <button id="fc-back-btn" onclick="event.stopPropagation();FC.flip()" style="display:none">← Back to Question</button>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-prev" onclick="FC.prev()">← Prev</button>
+        <span class="fc-counter" id="fc-ctr">0 / 0</span>
+        <button class="fc-next" onclick="FC.next()">Next Card →</button>
+      </div>
+      <div class="fc-rate-row">
+        <button class="fc-rbtn easy" onclick="FC.rate('easy')">✓ Got It</button>
+        <button class="fc-rbtn skip" onclick="FC.rate('skip')">↷ Review Later</button>
+        <button class="fc-rbtn hard" onclick="FC.rate('hard')">✗ Study More</button>
+      </div>
+      <div class="fc-stats">
+        <div class="fc-stat"><div class="fc-sv" id="fc-easy" style="color:#00FFB0">0</div><div class="fc-sl">Got It</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-skip" style="color:#FFD060">0</div><div class="fc-sl">Review</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-hard" style="color:#FF8080">0</div><div class="fc-sl">Study More</div></div>
+      </div>
+    </div>
+
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════ COURSE DATA
+var DATA = [
+  {
+    title:'Weight Definitions and Terminology', sub:'The complete ATPL weight hierarchy', icon:'📚',
+    steps:[
+      {
+        type:'lesson',
+        heading:'The Building Blocks of Aircraft Weight',
+        body:'ATPL Mass and Balance uses a precise hierarchy of defined weights. Each weight is derived from the previous one by adding a specific load.',
+        points:['<b>Basic Weight:</b> Aircraft structure plus basic equipment plus unusable fuel and undrainable oil.','<b>Standard Empty Weight:</b> Basic weight plus usable oil. Usable oil is added here, not with fuel.','<b>Basic Empty Weight:</b> Standard empty weight plus any optional equipment fitted.','<b>Aircraft Prepared for Service (APS):</b> Basic empty weight plus variable load — crew, crew baggage, role equipment like seats and galleys.','<b>Dry Operating Weight (DOW):</b> APS weight plus any removable ballast. If no ballast is carried, DOW equals APS weight.'],
+        callout:{type:'key',text:'<b>Memory Chain:</b> Basic + Oil = Std Empty + Optional = Basic Empty + Variable Load = APS + Ballast = DOW. Each step adds exactly one category of load.'},
+        audio:'The aircraft weight hierarchy forms a precise chain. Basic Weight is the aircraft plus basic equipment plus unusable fuel and oil. Adding usable oil gives Standard Empty Weight. Adding optional equipment gives Basic Empty Weight. Adding the variable load gives Aircraft Prepared for Service weight. Adding removable ballast gives Dry Operating Weight. This chain is the foundation of every load sheet calculation.'
+      },
+      {
+        type:'lesson',
+        heading:'Zero Fuel Weight to Takeoff Weight',
+        body:'The second half of the weight chain continues from DOW through to the maximum structural weights that govern legal operations.',
+        points:['<b>Zero Fuel Weight (ZFW):</b> DOW plus traffic load. Must not exceed MZFW.','<b>Takeoff Weight (TOW):</b> ZFW plus usable fuel. Must not exceed MSTOW.','<b>Ramp Weight:</b> TOW plus taxi fuel. Must not exceed Maximum Ramp Weight.','<b>Landing Weight:</b> TOW minus trip fuel. Must not exceed MSLW.'],
+        callout:{type:'warn',text:'<b>MZFW Protects Wing Root:</b> Without fuel in the wings there is no upward bending force on the outer wing panels. MZFW limits the bending stress at the wing root. It is often more restrictive than MSTOW for payload planning.'},
+        audio:'From Dry Operating Weight, adding traffic load gives Zero Fuel Weight, limited by MZFW. Adding usable fuel gives Takeoff Weight, limited by MSTOW. Ramp Weight includes taxi fuel on top. Landing Weight is Takeoff Weight minus trip fuel burned, and must not exceed MSLW. Every one of these limits may be the binding constraint on different flights and must be checked independently.'
+      },
+      {
+        type:'quiz',
+        q:'What is the correct formula for calculating Zero Fuel Weight?',
+        opts:['DOW plus usable fuel','DOW plus traffic load','Basic Weight plus traffic load plus fuel','Standard Empty Weight plus payload plus crew'],
+        ans:1,
+        expl:'Zero Fuel Weight = DOW + Traffic Load. DOW already includes crew and role equipment. Traffic load means passengers, baggage and cargo only. Fuel is not included — hence the name Zero Fuel Weight.',
+        audio:'Question on weight definitions. What is the correct formula for calculating Zero Fuel Weight?'
+      }
+    ]
+  },
+  {
+    title:'Worked Calculation Examples', sub:'Step-by-step ATPL exam methods', icon:'🧮',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Example Type 1 — Finding Dry Operating Weight',
+        body:'The most common ATPL exam question gives Takeoff Weight, traffic load and fuel, and asks for DOW. Always work backwards.',
+        points:['<b>Given:</b> Takeoff Mass 80,000 kg; Traffic Load 12,000 kg; Usable Fuel 10,000 kg; Crew 1,000 kg.','<b>Step 1:</b> ZFW = TOW minus Fuel = 80,000 minus 10,000 = 70,000 kg','<b>Step 2:</b> DOW = ZFW minus Traffic Load = 70,000 minus 12,000 = 58,000 kg','<b>Key check:</b> The 1,000 kg crew is already inside DOW. Crew is never part of traffic load.'],
+        callout:{type:'key',text:'<b>Key Rule:</b> Crew is in DOW, not traffic load. Traffic load = passengers + baggage + cargo only. This distinction appears in almost every ATPL exam question.'},
+        audio:'Example type one: finding Dry Operating Weight. Takeoff Mass 80,000 kilograms, traffic load 12,000 kilograms, usable fuel 10,000 kilograms. Step one: subtract fuel from Takeoff Mass to get ZFW of 70,000 kilograms. Step two: subtract traffic load to get DOW of 58,000 kilograms. The crew of 1,000 kilograms is already inside DOW — crew is never part of the traffic load.'
+      },
+      {
+        type:'lesson',
+        heading:'Example Type 2 — Building Up to APS Weight',
+        body:'This exam type gives basic components and asks you to build up to APS Weight using the weight chain.',
+        points:['<b>Given:</b> Basic Weight 50,000 kg; Usable Oil 500 kg; Variable Load 6,000 kg.','<b>Step 1:</b> Standard Empty = Basic Weight plus Usable Oil = 50,000 plus 500 = 50,500 kg','<b>Step 2:</b> APS Weight = Standard Empty plus Variable Load = 50,500 plus 6,000 = 56,500 kg','<b>Note:</b> No optional equipment or ballast mentioned — so Standard Empty = Basic Empty and APS = DOW.'],
+        callout:{type:'key',text:'<b>Exam Shortcut:</b> Questions that omit optional equipment and ballast use the simplified chain. In this case Standard Empty = Basic Empty = APS = DOW. This is the most common exam format.'},
+        audio:'Example type two: building up to APS Weight. Basic Weight 50,000 plus Usable Oil 500 gives Standard Empty 50,500 kilograms. Adding Variable Load 6,000 gives APS Weight 56,500 kilograms. Since no optional equipment or ballast is mentioned, APS Weight equals Dry Operating Weight here.'
+      },
+      {
+        type:'interactive',
+        heading:'Interactive: Weight Chain Calculator',
+        body:'Use the slider to adjust the traffic load. Watch how Zero Fuel Weight approaches the MZFW structural limit.',
+        audio:'Use the slider to load the aircraft with traffic. Watch the Zero Fuel Weight bar approach the MZFW red limit line. When ZFW reaches the limit, no further payload can be added regardless of how much fuel is removed.'
+      },
+      {
+        type:'quiz',
+        q:'Given: Basic Weight 55,000 kg; Usable Oil 600 kg; Variable Load 5,400 kg; Traffic Load 18,000 kg; Usable Fuel 14,000 kg. What is the Takeoff Weight?',
+        opts:['93,000 kg','91,000 kg','87,000 kg','93,200 kg'],
+        ans:0,
+        expl:'Standard Empty = 55,000 + 600 = 55,600 kg. APS (=DOW) = 55,600 + 5,400 = 61,000 kg. ZFW = 61,000 + 18,000 = 79,000 kg. TOW = 79,000 + 14,000 = 93,000 kg.',
+        audio:'Calculate the Takeoff Weight. Basic Weight 55,000, Usable Oil 600, Variable Load 5,400, Traffic Load 18,000, Usable Fuel 14,000 kilograms.'
+      }
+    ]
+  },
+  {
+    title:'Traffic Load and Payload Limits', sub:'Maximum payload and fuel trade-offs', icon:'🧳',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Maximum Traffic Load Calculations',
+        body:'The traffic load carried on any flight is constrained by multiple simultaneous limits. The most restrictive gives the permitted payload.',
+        points:['<b>Structural ceiling:</b> MZFW minus DOW. Absolute maximum regardless of any other factor.','<b>Fuel-limited payload:</b> If maximum fuel is required for range, payload reduces so TOW stays within MSTOW.','<b>Volume limit:</b> Bulky light cargo may fill the aircraft before the weight limit is reached.','<b>Floor loading:</b> Dense cargo may exceed floor strength in kg per square metre.','<b>CG limit:</b> Load distribution may be impossible while keeping CG within limits.'],
+        callout:{type:'key',text:'<b>Absolute Traffic Load = MZFW - DOW.</b> This structural ceiling cannot be exceeded regardless of fuel, route, or performance. Always calculate it first to establish the upper bound.'},
+        audio:'The maximum traffic load is simultaneously limited by the structural MZFW, the MSTOW combined with fuel requirements, volume limits, floor loading limits, and CG limits. The structural ceiling — MZFW minus DOW — is the absolute maximum. No fuel offload or route change can increase payload above this value. Calculate it first to establish the upper bound, then check the other constraints.'
+      },
+      {
+        type:'lesson',
+        heading:'Tankering — The Fuel and Payload Trade-off',
+        body:'Tankering means carrying more fuel than needed for the sector because fuel is cheaper at departure.',
+        points:['<b>Mass trade-off:</b> At the structural TOW limit, 1 kg of extra fuel displaces exactly 1 kg of payload.','<b>Burn penalty:</b> Extra fuel increases the departure sector fuel burn — the extra mass is carried the whole sector.','<b>Break-even:</b> Savings from cheaper fuel must exceed cost of extra fuel burn.','<b>Performance effect:</b> Tankering may push TOW above the performance-limited RTOW, forcing payload offload.'],
+        callout:{type:'key',text:'<b>Simple Trade-off Rule:</b> On a full payload flight at MSTOW, 1 kg extra fuel = 1 kg less payload AND extra fuel burn. Tankering only works when the price differential is large enough to cover both costs.'},
+        audio:'Tankering carries more fuel than needed because departure fuel is cheaper. On a full payload flight at the structural limit, every extra kilogram of fuel reduces payload by one kilogram. The extra fuel also increases fuel burn for the whole sector. Tankering makes economic sense only when the price saving exceeds the cost of the extra weight carried throughout the sector.'
+      },
+      {
+        type:'quiz',
+        q:'MZFW is 62,000 kg. DOW is 41,500 kg. What is the maximum structural traffic load?',
+        opts:['20,500 kg','21,000 kg','62,000 kg','23,500 kg'],
+        ans:0,
+        expl:'Maximum Structural Traffic Load = MZFW - DOW = 62,000 - 41,500 = 20,500 kg. This is the absolute structural ceiling. No performance or fuel consideration can increase payload beyond this value.',
+        audio:'Calculate the maximum structural traffic load. MZFW 62,000 kilograms, DOW 41,500 kilograms.'
+      }
+    ]
+  },
+  {
+    title:'Fuel Volume and Unit Conversions', sub:'SG, litres, kilograms, gallons and pounds', icon:'⚗️',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Specific Gravity and Fuel Mass Conversion',
+        body:'Fuel is measured in litres or gallons but the load sheet requires kilograms. The conversion uses the fuel Specific Gravity.',
+        points:['<b>Specific Gravity (SG):</b> Ratio of fuel density to water density. Water SG = 1.0 (1 litre = 1 kg).','<b>Jet-A1 SG = 0.785:</b> Litres x 0.785 = kg. Example: 5,000 litres x 0.785 = 3,925 kg.','<b>Avgas 100LL SG = 0.72:</b> Lighter per litre than Jet-A1.','<b>kg to litres:</b> Divide kg by SG. Example: 3,925 kg / 0.785 = 5,000 litres.','<b>Imperial gallons to pounds:</b> Gallons x 10 x SG. Example: 200 gal x 10 x 0.785 = 1,570 lb.'],
+        callout:{type:'warn',text:'<b>Critical Error:</b> Never use litres as kilograms. 10,000 litres of Jet-A1 = 7,850 kg, not 10,000 kg. Using raw litre figures overstates fuel mass by 27 percent — enough to cause a structural limit violation.'},
+        audio:'Fuel delivered in litres must be converted to kilograms for the load sheet using Specific Gravity. Jet A1 has SG approximately 0.785. Multiply litres by 0.785 to get kilograms. Five thousand litres gives 3,925 kilograms. The most dangerous error is using the raw litre figure as kilograms, which overstates fuel mass by 27 percent — easily enough to cause a structural limit exceedance on a large aircraft.'
+      },
+      {
+        type:'lesson',
+        heading:'Unit Conversion Reference Values',
+        body:'These values appear directly in ATPL exam questions and must be memorised.',
+        points:['<b>1 kg = 2.205 lb</b> (use 2.2 for quick estimates)','<b>1 lb = 0.4536 kg</b>','<b>1 Imperial gallon = 4.546 litres</b>','<b>1 US gallon = 3.785 litres</b> (smaller than Imperial)','<b>1 Imperial gallon of water = 10 lb</b> (SG = 1.0 by definition)'],
+        callout:{type:'key',text:'<b>Imperial Gallon Shortcut:</b> Gallons x 10 x SG = pounds. This single formula handles all liquid-to-pounds conversions. For 200 Imp gal of Jet-A1: 200 x 10 x 0.785 = 1,570 lb.'},
+        audio:'These conversions are directly tested in ATPL exams. One kilogram equals 2.205 pounds. One Imperial gallon equals 4.546 litres. US gallons are smaller at 3.785 litres. The key shortcut: one Imperial gallon of water weighs exactly 10 pounds. So to convert any fluid from Imperial gallons to pounds, multiply gallons by 10 and then by specific gravity.'
+      },
+      {
+        type:'quiz',
+        q:'Aircraft fuelled with 6,400 litres of Jet-A1 (SG 0.785). What is the fuel mass in kilograms?',
+        opts:['6,400 kg','5,024 kg','8,153 kg','4,900 kg'],
+        ans:1,
+        expl:'Mass = Volume x SG = 6,400 x 0.785 = 5,024 kg. Using 6,400 kg (raw litre figure) would overstate fuel mass by 1,376 kg — a significant structural limit risk.',
+        audio:'Convert 6,400 litres of Jet A1 with specific gravity 0.785 to kilograms.'
+      }
+    ]
+  },
+  {
+    title:'Structural Limits and RTOW', sub:'Four key limits and performance restrictions', icon:'🏗️',
+    steps:[
+      {
+        type:'lesson',
+        heading:'The Four Structural Weight Limits',
+        body:'Every transport aircraft has four structural weight limits. All four must be respected simultaneously on every flight.',
+        points:['<b>MSRW:</b> Maximum Structural Ramp Weight. Maximum for taxi. Slightly above MSTOW.','<b>MSTOW:</b> Maximum Structural Takeoff Weight. Maximum at brake release. Primary structural departure limit.','<b>MZFW:</b> Maximum Zero Fuel Weight. Maximum with no usable fuel. Protects wing root bending. Often limits payload before MSTOW is reached.','<b>MSLW:</b> Maximum Structural Landing Weight. Maximum at touchdown. Protects undercarriage and wing structure.'],
+        callout:{type:'warn',text:'<b>MZFW Often Governs:</b> On many jets, MZFW is reached before MSTOW as payload loads. A fully loaded aircraft within MSTOW may still violate MZFW if insufficient fuel offsets the payload. Always check both limits independently.'},
+        audio:'The four structural weight limits must all be satisfied simultaneously. Maximum Structural Ramp Weight allows taxi. Maximum Structural Takeoff Weight limits brake release mass. Maximum Zero Fuel Weight protects the wing root from bending stress and frequently limits payload before the takeoff weight limit is reached. Maximum Structural Landing Weight protects the undercarriage. A critical planning error is checking only MSTOW and missing a MZFW violation.'
+      },
+      {
+        type:'lesson',
+        heading:'Regulated Takeoff Weight',
+        body:'Performance rules impose additional restrictions on top of the structural MSTOW based on prevailing conditions.',
+        points:['<b>Field Length Limit:</b> Max TOW for balanced field length with one engine failed at V1.','<b>WAT Limit:</b> Max TOW to meet minimum one-engine-inoperative climb gradients.','<b>Obstacle Limit:</b> Max TOW to clear all departure path obstacles with required margins.','<b>RTOW = minimum of all limits:</b> MSTOW, field length, WAT, obstacle. The actual legal maximum for conditions.'],
+        callout:{type:'key',text:'<b>Hot and High Effect:</b> High temperature reduces thrust, making WAT the most restrictive limit. Combined with a short runway, RTOW can be 20 to 30 percent below MSTOW on extreme days, directly reducing payload.'},
+        audio:'Performance limits are nearly always more restrictive than the structural ceiling. The Regulated Takeoff Weight is the lowest of the structural limit, the field length limit, the WAT climb gradient limit, and the obstacle clearance limit. On a hot summer day at a high elevation airport with a short runway, the RTOW can be 20 to 30 percent below the structural maximum. Every kilogram of RTOW reduction directly reduces available payload.'
+      },
+      {
+        type:'quiz',
+        q:'MSTOW 75,000 kg. Field length limit 71,000 kg. WAT limit 73,500 kg. Obstacle limit 74,000 kg. What is the RTOW?',
+        opts:['75,000 kg — structural limit','73,500 kg — WAT limit','71,000 kg — field length limit','74,000 kg — obstacle limit'],
+        ans:2,
+        expl:'RTOW = minimum of all limits = min(75000, 71000, 73500, 74000) = 71,000 kg. The field length limit is most restrictive. Any planned TOW above 71,000 kg requires payload offload.',
+        audio:'Calculate the Regulated Takeoff Weight. MSTOW 75,000, field length 71,000, WAT 73,500, obstacle 74,000 kilograms.'
+      }
+    ]
+  },
+  {
+    title:'Session 3 Summary', sub:'Calculation methods review', icon:'🎓',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Session 3 Core Concepts Review',
+        body:'You have completed all five calculation modules of Mass and Balance Session 3.',
+        table:true,
+        callout:{type:'ok',text:'<b>Exam Technique:</b> Always write the full chain: Basic Weight, Std Empty, Basic Empty, APS, DOW, ZFW, TOW, Landing Weight. Writing each step prevents arithmetic errors. Each step adds exactly one category of load.'},
+        audio:'Congratulations on completing Mass and Balance Session 3. You have covered the complete weight definition hierarchy, DOW and APS calculation methods, traffic load and payload limits, fuel volume and mass conversions using specific gravity, and the four structural weight limits and how performance rules produce the Regulated Takeoff Weight. These calculation skills form the core of ATPL mass and balance examination questions.'
+      },
+      {
+        type:'quiz',
+        q:'Correct order smallest to largest: ZFW, DOW, TOW, APS Weight.',
+        opts:['DOW, APS, ZFW, TOW','APS, DOW, ZFW, TOW','TOW, ZFW, DOW, APS','ZFW, DOW, APS, TOW'],
+        ans:1,
+        expl:'APS Weight (aircraft with crew and role equipment, no fuel or payload) is smallest. DOW adds ballast if any. ZFW adds traffic load. TOW adds usable fuel — the largest. Correct order: APS less than DOW less than ZFW less than TOW.',
+        audio:'Arrange these four weights from smallest to largest in a normally loaded aircraft: ZFW, DOW, TOW, and APS Weight.'
+      },
+      {
+        type:'quiz',
+        q:'Load sheet: DOW 44,200 kg; Traffic Load 15,800 kg; Trip Fuel 8,600 kg; Reserve Fuel 2,400 kg. What is the Takeoff Weight?',
+        opts:['71,000 kg','60,000 kg','62,400 kg','69,400 kg'],
+        ans:0,
+        expl:'ZFW = DOW + Traffic = 44,200 + 15,800 = 60,000 kg. Total fuel = 8,600 + 2,400 = 11,000 kg. TOW = 60,000 + 11,000 = 71,000 kg.',
+        audio:'Calculate the Takeoff Weight from this load sheet. DOW 44,200, Traffic Load 15,800, Trip Fuel 8,600, Reserve Fuel 2,400 kilograms.'
+      }
+    ]
+  }
+];
+
+
+// ═══════════════════════════════════════════════════════ TTS
+var TTS = {
+  synth: window.speechSynthesis,
+  playing: false, paused: false,
+  rate: 0.65, vol: 0.9, voice: null,
+  speeds: [0.65, 0.75, 1.0, 1.25, 2.0], spIdx: 0,
+  MAX_WPM: 130,
+  SENTENCE_PAUSE_MS: 1200,
+  sentences: [], sIdx: 0,
+  pauseTimer: null,
+  totalMs: 0, elapsedMs: 0, startT: 0, timer: null,
+
+  init: function() {
+    var self = this;
+    function load() {
+      var vs = self.synth.getVoices().filter(function(v){ return v.lang.indexOf('en') === 0; });
+      if (!vs.length) vs = self.synth.getVoices();
+      var pref = vs.filter(function(v){ return v.lang === 'en-GB' || v.lang === 'en-US'; });
+      self.voice = pref.length ? pref[0] : (vs.length ? vs[0] : null);
+    }
+    if (this.synth.onvoiceschanged !== undefined) this.synth.onvoiceschanged = load;
+    load();
+  },
+
+  effectiveRate: function() {
+    var BASE_WPM = 160;
+    var maxRate  = this.MAX_WPM / BASE_WPM;
+    return Math.min(this.rate, maxRate);
+  },
+
+  splitSentences: function(text) {
+    var parts = [];
+    var current = '';
+    for (var i = 0; i < text.length; i++) {
+      current += text[i];
+      var isBoundary = '.!?'.indexOf(text[i]) !== -1;
+      var nextIsSpace = (i + 1 >= text.length) || text[i + 1] === ' ' || text[i + 1] === '\n';
+      if (isBoundary && nextIsSpace && current.trim().length > 3) {
+        parts.push(current.trim());
+        current = '';
+      }
+    }
+    if (current.trim().length > 0) parts.push(current.trim());
+    return parts.length > 0 ? parts : [text];
+  },
+
+  speak: function(text) {
+    if (!text) return;
+    this.stop();
+    this.sentences  = this.splitSentences(text);
+    this.sIdx       = 0;
+    var words       = text.split(/\s+/).length;
+    var wpm         = this.effectiveRate() * 160;
+    var speechMs    = (words / wpm) * 60000;
+    var pauseMs     = (this.sentences.length - 1) * this.SENTENCE_PAUSE_MS;
+    this.totalMs    = speechMs + pauseMs;
+    this.startT     = Date.now();
+    this.elapsedMs  = 0;
+    this.playing    = true;
+    this.paused     = false;
+    this.startTimer();
+    this.updateUI(true);
+    this._speakSentence();
+  },
+
+  _speakSentence: function() {
+    if (!this.playing || this.paused) return;
+    if (this.sIdx >= this.sentences.length) {
+      this.playing = false;
+      clearInterval(this.timer);
+      this.updateUI(false);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = '100%';
+      return;
+    }
+    var sentence = this.sentences[this.sIdx];
+    var u = new SpeechSynthesisUtterance(sentence);
+    u.rate   = this.effectiveRate();
+    u.volume = this.vol;
+    if (this.voice) u.voice = this.voice;
+    var self = this;
+    u.onend = function() {
+      if (!self.playing) return;
+      self.sIdx++;
+      if (self.sIdx < self.sentences.length) {
+        self.pauseTimer = setTimeout(function() {
+          self._speakSentence();
+        }, self.SENTENCE_PAUSE_MS);
+      } else {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+        var pb = document.getElementById('pbfill');
+        if (pb) pb.style.width = '100%';
+      }
+    };
+    u.onerror = function(e) {
+      if (e.error !== 'interrupted' && e.error !== 'canceled') {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+      }
+    };
+    this.synth.speak(u);
+  },
+
+  toggle: function() {
+    if (this.playing && !this.paused) {
+      this.synth.pause();
+      clearTimeout(this.pauseTimer);
+      this.paused    = true;
+      this.playing   = false;
+      this.elapsedMs += Date.now() - this.startT;
+      clearInterval(this.timer);
+      this.updateUI(false);
+    } else if (this.paused) {
+      this.synth.resume();
+      this.paused  = false;
+      this.playing = true;
+      this.startT  = Date.now();
+      this.startTimer();
+      this.updateUI(true);
+    } else {
+      var step = LMS.step();
+      if (step && step.audio) this.speak(step.audio);
+      else toast('No narration for this step', 'i');
+    }
+  },
+
+  stop: function() {
+    this.synth.cancel();
+    clearTimeout(this.pauseTimer);
+    clearInterval(this.timer);
+    this.playing   = false;
+    this.paused    = false;
+    this.sentences = [];
+    this.sIdx      = 0;
+    this.elapsedMs = 0;
+    this.updateUI(false);
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = '0%';
+    var pt = document.getElementById('pb-time');
+    if (pt) pt.textContent = '0:00 / 0:00';
+  },
+
+  seek: function(e) {
+    var t = document.querySelector('.pb-track');
+    if (!t) return;
+    var r = t.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    this.elapsedMs = p * this.totalMs;
+    this.startT    = Date.now();
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = (p * 100) + '%';
+  },
+
+  cycleSpeed: function() {
+    this.spIdx = (this.spIdx + 1) % this.speeds.length;
+    this.rate  = this.speeds[this.spIdx];
+    var btn = document.getElementById('spd');
+    if (btn) btn.textContent = this.rate + 'x';
+    if (this.playing || this.paused) { this.stop(); this.toggle(); }
+  },
+
+  startTimer: function() {
+    clearInterval(this.timer);
+    var self = this;
+    this.timer = setInterval(function() {
+      if (!self.playing) return;
+      var elapsed = self.elapsedMs + (Date.now() - self.startT);
+      var p = Math.min(100, (elapsed / self.totalMs) * 100);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = p + '%';
+      var pt = document.getElementById('pb-time');
+      if (pt) pt.textContent = fmt(elapsed / 1000) + ' / ' + fmt(self.totalMs / 1000);
+    }, 200);
+  },
+
+  updateUI: function(on) {
+    var btn  = document.getElementById('audio-btn');
+    var wave = document.getElementById('wave');
+    var lbl  = document.getElementById('ablbl');
+    var pp   = document.getElementById('pplay');
+    if (on) {
+      if (btn)  btn.classList.add('playing');
+      if (wave) wave.classList.add('on');
+      if (lbl)  lbl.textContent = '\u23f8 Pause';
+      if (pp)   pp.textContent  = '\u23f8';
+    } else {
+      if (btn)  btn.classList.remove('playing');
+      if (wave) wave.classList.remove('on');
+      if (lbl)  lbl.textContent = this.paused ? '\u25b6 Resume' : '\u25b6 Narrate';
+      if (pp)   pp.textContent  = '\u25b6';
+    }
+  }
+};
+
+function fmt(s) { var m = Math.floor(s/60); return m + ':' + String(Math.floor(s%60)).padStart(2,'0'); }
+
+// ═══════════════════════════════════════════════════════ STATE
+var S = { m:0, s:0, quizAns:{}, done:{}, cgVal:50 };
+
+function totalSteps() { var t=0; DATA.forEach(function(d){ t+=d.steps.length; }); return t; }
+function doneCount()  { return Object.keys(S.done).length; }
+function globalIdx()  { var i=0; for(var j=0;j<S.m;j++) i+=DATA[j].steps.length; return i+S.s; }
+function totalQuiz()  { var t=0; DATA.forEach(function(d){ d.steps.forEach(function(s){ if(s.type==='quiz')t++; }); }); return t; }
+function quizIdx()    { var t=0; for(var m=0;m<=S.m;m++){ var ms=(m===S.m)?S.s:DATA[m].steps.length-1; for(var si=0;si<=ms;si++) if(DATA[m].steps[si].type==='quiz') t++; } return t; }
+
+// ═══════════════════════════════════════════════════════ CANVAS
+var CX = null;
+
+function initCanvas() { CX = document.getElementById('cnv').getContext('2d'); }
+
+function bg() {
+  var g = CX.createLinearGradient(0,0,760,260);
+  g.addColorStop(0,'#06101C'); g.addColorStop(1,'#0C1E30');
+  CX.fillStyle = g; CX.fillRect(0,0,760,260);
+  CX.strokeStyle = 'rgba(30,127,255,0.05)'; CX.lineWidth = 1;
+  for(var x=0;x<760;x+=38){ CX.beginPath(); CX.moveTo(x,0); CX.lineTo(x,260); CX.stroke(); }
+  for(var y=0;y<260;y+=38){ CX.beginPath(); CX.moveTo(0,y); CX.lineTo(760,y); CX.stroke(); }
+}
+
+function aircraft(x,y,pitch,col) {
+  CX.save(); CX.translate(x,y); CX.rotate(pitch||0);
+  var c = col||'#B8CCE0';
+  CX.fillStyle = c;
+  CX.beginPath(); CX.ellipse(0,0,82,14,0,0,Math.PI*2); CX.fill();
+  CX.beginPath(); CX.moveTo(82,0); CX.quadraticCurveTo(110,0,106,7); CX.lineTo(82,7); CX.fill();
+  CX.fillStyle = '#94B8D4';
+  CX.beginPath(); CX.moveTo(-8,-5); CX.lineTo(-26,-52); CX.lineTo(-18,-52); CX.lineTo(18,-5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-8,5); CX.lineTo(-26,52); CX.lineTo(-18,52); CX.lineTo(18,5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-72,-4); CX.lineTo(-63,-30); CX.lineTo(-50,-4); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,-3); CX.lineTo(-88,-20); CX.lineTo(-82,-20); CX.lineTo(-66,-3); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,3); CX.lineTo(-88,20); CX.lineTo(-82,20); CX.lineTo(-66,3); CX.closePath(); CX.fill();
+  CX.restore();
+}
+
+function arrow(x1,y1,x2,y2,col,lbl,lx,ly) {
+  CX.strokeStyle=col; CX.lineWidth=2.5; CX.fillStyle=col;
+  CX.beginPath(); CX.moveTo(x1,y1); CX.lineTo(x2,y2); CX.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);
+  CX.beginPath(); CX.moveTo(x2,y2);
+  CX.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));
+  CX.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));
+  CX.closePath(); CX.fill();
+  if(lbl){ CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(lbl,lx||x1,ly||y1); }
+}
+
+function drawScene() {
+  bg();
+  var m = S.m, s = S.s;
+  if (m === 0) {
+    aircraft(280,130,0);
+    CX.fillStyle='#162640'; CX.beginPath(); if(CX.roundRect) CX.roundRect(490,55,200,160,10); else CX.rect(490,55,200,160); CX.fill();
+    CX.strokeStyle='rgba(30,127,255,0.3)'; CX.lineWidth=1; CX.stroke();
+    CX.fillStyle='#F5C842'; CX.font='bold 11px Syne,sans-serif'; CX.fillText('MASS & BALANCE DOC',500,78);
+    CX.fillStyle='rgba(255,255,255,0.55)'; CX.font='10px Space Grotesk,sans-serif';
+    ['Operator Prepared','Commander Signed','Legal to Depart','Calculations Done'].forEach(function(t,i){ CX.fillText('✓ '+t,503,100+i*20); });
+    CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('APPROVED FOR DISPATCH',495,192);
+  } else if (m === 1) {
+    if (s === 2) {
+      // Interactive CG
+      var cgX = 210 + (S.cgVal / 100) * 220;
+      aircraft(320,120,(S.cgVal-50)*0.002);
+      CX.fillStyle='rgba(0,214,143,0.1)'; CX.fillRect(230,155,220,22);
+      CX.strokeStyle='#00D68F'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(230,155); CX.lineTo(450,155); CX.stroke();
+      CX.fillStyle='#00D68F'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('< Safe CG Envelope >',268,168);
+      var inSafe = cgX>=230 && cgX<=450;
+      CX.fillStyle = inSafe ? '#F5C842' : '#FF3D3D';
+      CX.beginPath(); CX.arc(cgX,122,10,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',cgX-7,126);
+      arrow(cgX,136,cgX,200,'#FF3D3D','W',cgX+4,172);
+      CX.fillStyle = inSafe ? '#00D68F' : '#FF7070';
+      CX.font='bold 12px Space Grotesk,sans-serif';
+      CX.fillText(cgX<230?'FORWARD LIMIT EXCEEDED':cgX>450?'AFT LIMIT EXCEEDED':'CG WITHIN SAFE ENVELOPE',40,44);
+    } else {
+      aircraft(320,110,0);
+      CX.strokeStyle='#2A4060'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(40,220); CX.lineTo(700,220); CX.stroke();
+      arrow(320,128,320,215,'#FF3D3D','Weight = m x g',328,178);
+      CX.fillStyle='#5AABFF'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('Mass (kg) = constant everywhere',400,100);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Weight (N) = m x g (varies with gravity)',400,118);
+      CX.fillStyle='#F5C842'; CX.beginPath(); CX.arc(320,110,9,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',313,114);
+    }
+  } else if (m === 2) {
+    CX.fillStyle='#182838'; CX.fillRect(0,210,760,50);
+    CX.strokeStyle='#FFAA00'; CX.lineWidth=2; CX.setLineDash([25,18]);
+    CX.beginPath(); CX.moveTo(0,235); CX.lineTo(760,235); CX.stroke(); CX.setLineDash([]);
+    if (s === 0) {
+      aircraft(100,185,0.05);
+      arrow(120,198,640,148,'#FF3D3D','Increased Takeoff Distance',200,168);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(28,28,220,26);
+      CX.strokeStyle='rgba(255,61,61,0.25)'; CX.lineWidth=1; CX.strokeRect(28,28,220,26);
+      CX.fillStyle='#FF7070'; CX.font='bold 12px Space Grotesk,sans-serif'; CX.fillText('MTOM EXCEEDED',36,46);
+    } else {
+      aircraft(320,148,0);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(40,56,145,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Stall Speed (Vs) RISES',44,69);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(550,56,166,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Max Speed (Mmo) FALLS',554,69);
+      CX.fillStyle='rgba(0,214,143,0.12)'; CX.fillRect(190,50,360,28);
+      CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('< SAFE SPEED ENVELOPE NARROWS >',198,68);
+    }
+  } else if (m === 3) {
+    aircraft(310,132,-0.07);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(200,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',193,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far FORWARD',110,104);
+    arrow(450,116,450,174,'#5AABFF','Tail Down Force',458,148);
+    CX.fillStyle='#5AABFF'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('= Extra DRAG = More Fuel',456,190);
+    CX.strokeStyle='rgba(255,61,61,0.6)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(248,75); CX.lineTo(248,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('FWD LIMIT',228,70);
+  } else if (m === 4) {
+    aircraft(310,116,0.13);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(385,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',378,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far AFT',390,108);
+    CX.strokeStyle='#FF3D3D'; CX.lineWidth=2;
+    for(var r=18;r<=44;r+=9){ CX.beginPath(); CX.arc(90,155,r,-0.3,0.85*Math.PI); CX.stroke(); }
+    CX.fillStyle='#FF3D3D'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('FLAT SPIN RISK',42,215);
+    CX.fillStyle='#FF8080'; CX.font='9px Space Grotesk,sans-serif'; CX.fillText('Recovery may be IMPOSSIBLE',38,228);
+    CX.strokeStyle='rgba(255,61,61,0.55)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(378,75); CX.lineTo(378,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('AFT LIMIT',368,70);
+  } else {
+    aircraft(310,116,0);
+    CX.fillStyle='#00D68F'; CX.font='bold 13px Syne,sans-serif'; CX.fillText('Session 3 — Calculation Methods Complete',155,46);
+    var rows=[['WEIGHT CHAIN','Basic+Oil+Variable+Ballast+Traffic+Fuel=TOW','#5AABFF'],['DOW CALC','TOW-Fuel-Traffic=DOW (crew inside DOW)','#FFD060'],['MZFW','Max Traffic = MZFW - DOW','#00FFB0'],['FUEL','Litres x SG = kg. Jet-A1=0.785','#FFB347'],['RTOW','min(MSTOW,Field,WAT,Obstacle)','#FF8080']];
+    rows.forEach(function(row,i){
+      CX.fillStyle='rgba(22,40,64,0.85)'; CX.fillRect(44,160+i*26,660,22);
+      CX.fillStyle=row[2]; CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(row[0],52,175+i*26);
+      CX.fillStyle='rgba(255,255,255,0.62)'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText(row[1],168,175+i*26);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════ RENDER
+function renderBody() {
+  var d = DATA[S.m], step = d.steps[S.s];
+  var el = document.getElementById('body');
+
+  if (step.type === 'lesson') {
+    var h = '<div class="cc">';
+    h += '<h3>' + step.heading + '</h3>';
+    h += '<p>' + step.body + '</p>';
+    if (step.points) {
+      h += '<ul>';
+      step.points.forEach(function(p){ h += '<li>' + p + '</li>'; });
+      h += '</ul>';
+    }
+    if (step.table) {
+      h += '<table><tr><th>Topic</th><th>Key Formula or Rule</th></tr>';
+      h += '<tr><td><b>Weight Chain</b></td><td>Basic + Oil = Std Empty + Variable = APS + Ballast = DOW + Traffic = ZFW + Fuel = TOW</td></tr>';
+      h += '<tr><td><b>DOW Calculation</b></td><td>TOW - Fuel - Traffic Load = DOW. Crew is inside DOW, not traffic load.</td></tr>';
+      h += '<tr><td><b>MZFW Limit</b></td><td>ZFW must not exceed MZFW. Max Traffic Load = MZFW - DOW</td></tr>';
+      h += '<tr><td><b>Fuel Conversion</b></td><td>Litres x SG = kg. Imp Gal x 10 x SG = lb. Jet-A1 SG = 0.785.</td></tr>';
+      h += '<tr><td><b>RTOW</b></td><td>= minimum of MSTOW, Field Length, WAT and Obstacle limits</td></tr>';
+      h += '</table>';
+    }
+    if (step.callout) {
+      var cls = step.callout.type === 'warn' ? 'cal warn' : step.callout.type === 'ok' ? 'cal ok' : 'cal';
+      h += '<div class="' + cls + '">' + step.callout.text + '</div>';
+    }
+    h += '</div>';
+    el.innerHTML = h;
+  } else if (step.type === 'interactive') {
+    var h2 = '<div class="cc">';
+    h2 += '<h3>' + step.heading + '</h3>';
+    h2 += '<p>' + step.body + '</p>';
+    h2 += '</div>';
+    h2 += '<div class="ic">';
+    h2 += '<div class="ic-lbl">Move Cargo Load (Forward left, Aft right):</div>';
+    h2 += '<input type="range" class="ic-range" id="cgr" min="0" max="100" value="' + S.cgVal + '" oninput="moveCG(this.value)">';
+    h2 += '<div class="ic-val" id="cgv">CG Position: Centre (50%) - Within Envelope</div>';
+    h2 += '</div>';
+    el.innerHTML = h2;
+  } else if (step.type === 'quiz') {
+    var key = S.m + '-' + S.s;
+    var prev = S.quizAns[key];
+    var qi = quizIdx();
+    var h3 = '<div class="qc">';
+    h3 += '<div class="ql">Knowledge Check</div>';
+    h3 += '<div class="qn">Question ' + qi + ' of ' + totalQuiz() + '</div>';
+    h3 += '<div class="qq">' + step.q + '</div>';
+    h3 += '<div class="opts">';
+    step.opts.forEach(function(opt, i) {
+      var cls = '';
+      if (prev !== undefined) {
+        if (i === step.ans) cls = ' correct';
+        else if (i === prev && i !== step.ans) cls = ' wrong';
+      }
+      var dis = prev !== undefined ? 'disabled' : '';
+      h3 += '<button class="opt' + cls + '" ' + dis + ' onclick="answer(' + i + ')">';
+      h3 += '<span class="ol">' + ['A','B','C','D'][i] + '</span>';
+      h3 += '<span class="ot">' + opt + '</span></button>';
+    });
+    h3 += '</div>';
+    if (prev !== undefined) {
+      var ok = (prev === step.ans);
+      h3 += '<div class="qfb ' + (ok ? 'ok' : 'bad') + ' show">' + (ok ? '✅ Correct! ' : '❌ Incorrect. ') + step.expl + '</div>';
+    }
+    h3 += '</div>';
+    el.innerHTML = h3;
+  }
+}
+
+function renderSidebar() {
+  var html = '';
+  DATA.forEach(function(d, mi) {
+    var isActive = mi === S.m;
+    var allDone = d.steps.every(function(s,si){ return S.done[mi+'-'+si]; });
+    var cls = isActive ? 'active' : allDone ? 'done' : '';
+    html += '<button class="mb ' + cls + '" onclick="LMS.jumpMod(' + mi + ')">';
+    html += '<span class="mi">' + d.icon + '</span>';
+    html += '<span class="ml">' + d.title + '</span>';
+    html += '<span class="mc">' + (allDone ? '✅' : isActive ? '▶' : '○') + '</span>';
+    html += '</button>';
+    html += '<div class="sub-steps ' + (isActive ? 'open' : '') + '">';
+    d.steps.forEach(function(step, si) {
+      var isCur = isActive && si === S.s;
+      var isDone = S.done[mi+'-'+si];
+      var sc = isCur ? 'cur' : isDone ? 'done2' : '';
+      var ico = step.type === 'quiz' ? '✏️' : step.type === 'interactive' ? '🎛' : '📖';
+      var lbl = step.type === 'quiz' ? 'Quiz' : step.type === 'interactive' ? 'Interactive' : (step.heading || 'Lesson');
+      html += '<div class="ss ' + sc + '" onclick="LMS.jumpStep(' + mi + ',' + si + ')">';
+      html += '<div class="sd"></div><span>' + ico + ' ' + lbl.substring(0,28) + '</span></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('mlist').innerHTML = html;
+}
+
+function renderHeader() {
+  var d = DATA[S.m];
+  document.getElementById('btag').textContent = 'Module ' + (S.m+1) + ' of ' + DATA.length;
+  document.getElementById('btitle').textContent = d.title;
+  document.getElementById('bsub').textContent = d.sub;
+  document.getElementById('bmeta').textContent = d.steps.length + ' steps';
+  document.getElementById('spill').textContent = 'Step ' + (S.s+1) + '/' + d.steps.length;
+  document.getElementById('navinfo').textContent = 'Step ' + (globalIdx()+1) + ' of ' + totalSteps() + '  |  Module ' + (S.m+1) + '/' + DATA.length;
+  document.getElementById('bprev').disabled = (S.m === 0 && S.s === 0);
+  var isLast = S.m === DATA.length-1 && S.s === DATA[S.m].steps.length-1;
+  document.getElementById('bnext').textContent = isLast ? 'Finish Course' : 'Next →';
+  var pct = Math.round((doneCount() / totalSteps()) * 100);
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('pct').textContent = pct + '%';
+}
+
+function renderOverlay() {
+  var d = DATA[S.m];
+  document.getElementById('ovnum').textContent = 'MODULE ' + (S.m+1) + ' OF ' + DATA.length;
+  document.getElementById('ovtitle').textContent = d.title;
+  document.getElementById('ovsub').textContent = d.sub;
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function moveCG(val) {
+  S.cgVal = parseInt(val);
+  var lbl = document.getElementById('cgv');
+  if (!lbl) return;
+  var p = S.cgVal;
+  var msg = p < 30 ? 'FORWARD LIMIT EXCEEDED - Dangerous!' : p > 70 ? 'AFT LIMIT EXCEEDED - Dangerous!' : 'CG Position: ' + (p<45?'Forward-Centre':p>55?'Aft-Centre':'Centre') + ' (' + p + '%) - Within Envelope';
+  lbl.textContent = msg;
+  lbl.style.color = (p<30||p>70) ? '#FF7070' : '#00FFB0';
+  drawScene();
+}
+
+function answer(idx) {
+  var key = S.m + '-' + S.s;
+  if (S.quizAns[key] !== undefined) return;
+  S.quizAns[key] = idx;
+  renderBody();
+}
+
+function showFinalScore() {
+  TTS.stop();
+  var correct=0, total=0, details=[];
+  DATA.forEach(function(d,mi){
+    d.steps.forEach(function(step,si){
+      if(step.type!=='quiz') return;
+      total++;
+      var ans = S.quizAns[mi+'-'+si];
+      var ok = ans === step.ans;
+      if(ok) correct++;
+      details.push({q:step.q, ok:ok});
+    });
+  });
+  var pct = total>0 ? Math.round((correct/total)*100) : 0;
+  var pass = pct >= 75;
+  var grade = pct>=90?'A+':pct>=80?'A':pct>=70?'B':pct>=60?'C':'F';
+  var col = pass ? '#00D68F' : '#FF3D3D';
+
+  var h = '<div class="scard">';
+  h += '<div class="sring" style="border-color:' + col + ';color:' + col + '">' + pct + '%</div>';
+  h += '<div class="sgrd" style="color:' + col + '">' + (pass?'✅ PASS':'❌ FAIL') + ' — Grade ' + grade + '</div>';
+  h += '<p class="smsg">' + correct + ' of ' + total + ' questions correct. ' + (pass?'Excellent work — you have demonstrated competency in Aircraft Mass and Balance fundamentals.':'Pass mark is 75%. Review the modules and retake the course to improve your score.') + '</p>';
+  h += '<div style="display:flex;gap:10px;justify-content:center"><button class="bn bn2" onclick="LMS.restart()">Restart Course</button></div></div>';
+  h += '<div class="rgrid">';
+  details.forEach(function(d){
+    h += '<div class="ritem"><div class="rq">' + d.q + '</div>';
+    h += '<span class="tg ' + (d.ok?'tg-g':'tg-r') + '">' + (d.ok?'Correct':'Incorrect') + '</span></div>';
+  });
+  h += '</div>';
+  document.getElementById('body').innerHTML = h;
+  document.getElementById('bnext').disabled = true;
+
+  if (pass) {
+    var cert = document.getElementById('cert');
+    cert.style.display = 'block';
+    document.getElementById('cdt').textContent = 'Completed: ' + new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  }
+}
+
+function toast(msg, icon) {
+  var el = document.getElementById('toast');
+  el.innerHTML = '<span>' + (icon||'ℹ️') + '</span><span>' + msg + '</span>';
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+
+// ═══════════════════════════════════════════════════════ LMS CONTROLLER
+var LMS = {
+  step: function() { return DATA[S.m].steps[S.s]; },
+
+  load: function(showOverlay) {
+    TTS.stop();
+    S.done[S.m+'-'+S.s] = true;
+    renderHeader();
+    renderSidebar();
+    drawScene();
+    if (showOverlay) {
+      renderOverlay();
+    } else {
+      document.getElementById('overlay').classList.add('hidden');
+      renderBody();
+      // Auto-narrate after short delay
+      setTimeout(function(){
+        var step = LMS.step();
+        if (step && step.audio) TTS.speak(step.audio);
+      }, 400);
+    }
+  },
+
+  start: function() {
+    document.getElementById('overlay').classList.add('hidden');
+    renderBody();
+    setTimeout(function(){
+      var step = LMS.step();
+      if (step && step.audio) TTS.speak(step.audio);
+    }, 300);
+  },
+
+  next: function() {
+    var d = DATA[S.m];
+    if (S.s < d.steps.length - 1) {
+      S.s++;
+      this.load(false);
+    } else if (S.m < DATA.length - 1) {
+      S.m++; S.s = 0;
+      this.load(true);
+    } else {
+      showFinalScore();
+    }
+  },
+
+  prev: function() {
+    if (S.s > 0) { S.s--; this.load(false); }
+    else if (S.m > 0) { S.m--; S.s = DATA[S.m].steps.length-1; this.load(false); }
+  },
+
+  jumpMod: function(mi) { S.m=mi; S.s=0; this.load(true); },
+  jumpStep: function(mi,si) { S.m=mi; S.s=si; this.load(false); },
+
+  restart: function() {
+    S.m=0; S.s=0; S.quizAns={}; S.done={}; S.cgVal=50;
+    document.getElementById('cert').style.display='none';
+    document.getElementById('bnext').disabled=false;
+    this.load(true);
+  }
+};
+
+// ═══════════════════════════════════════════════════════ INIT
+window.addEventListener('DOMContentLoaded', function() {
+  initCanvas();
+  TTS.init();
+  LMS.load(true);
+});
+
+// ═══════════════════════════════════════════════════════ FLASHCARD ENGINE
+var FC = (function() {
+  var cards = [];
+  var idx = 0;
+  var flipped = false;
+  var marks = { easy:0, skip:0, hard:0 };
+  var filterMod = -1; // -1 = all
+
+  // Build cards from all quiz steps in DATA
+  function buildCards(modFilter) {
+    cards = [];
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(step) {
+        if (step.type !== 'quiz') return;
+        cards.push({
+          q:    step.q,
+          a:    step.opts[step.ans],
+          expl: step.expl,
+          mod:  mi,
+          modTitle: d.title,
+          icon: d.icon
+        });
+      });
+    });
+  }
+
+  function render() {
+    var card = cards[idx];
+    if (!card) {
+      var qEl = document.getElementById('fc-qtext');
+      if (qEl) qEl.textContent = 'No cards for this selection.';
+      return;
+    }
+    var pct = cards.length > 0 ? Math.round(((idx+1)/cards.length)*100) : 0;
+
+    var qEl   = document.getElementById('fc-qtext');
+    var aEl   = document.getElementById('fc-atext');
+    var exEl  = document.getElementById('fc-expl');
+    var modEl = document.getElementById('fc-modtag');
+    var ctrEl = document.getElementById('fc-ctr');
+    var pf1   = document.getElementById('fc-pfill');
+    var pf2   = document.getElementById('fc-pfill2');
+
+    if (qEl)   qEl.textContent   = card.q;
+    if (aEl)   aEl.textContent   = card.a;
+    if (exEl)  exEl.textContent  = card.expl;
+    if (modEl) modEl.textContent = card.icon + ' Module ' + (card.mod+1) + ' — ' + card.modTitle;
+    if (ctrEl) ctrEl.textContent = (idx+1) + ' / ' + cards.length;
+    if (pf1)   pf1.style.width   = pct + '%';
+    if (pf2)   pf2.style.width   = pct + '%';
+
+    // Reset reveal state
+    var wrap = document.getElementById('fc-card');
+    var rb   = document.getElementById('fc-reveal-btn');
+    var bb   = document.getElementById('fc-back-btn');
+    if (wrap) wrap.classList.remove('revealed');
+    if (rb)   rb.style.display = '';
+    if (bb)   bb.style.display = 'none';
+    flipped = false;
+  }
+
+  function updateStats() {
+    var eEl = document.getElementById('fc-easy');
+    var sEl = document.getElementById('fc-skip');
+    var hEl = document.getElementById('fc-hard');
+    if (eEl) eEl.textContent = marks.easy;
+    if (sEl) sEl.textContent = marks.skip;
+    if (hEl) hEl.textContent = marks.hard;
+  }
+
+  function renderFilters() {
+    var el = document.getElementById('fc-filters');
+    if (!el) return;
+    var html = '<button class="fc-chip' + (filterMod < 0 ? ' sel' : '') + '" onclick="FC.filter(-1)">All (' + getTotalCards(-1) + ')</button>';
+    DATA.forEach(function(d, mi) {
+      var cnt = getTotalCards(mi);
+      if (cnt === 0) return;
+      html += '<button class="fc-chip' + (filterMod === mi ? ' sel' : '') + '" onclick="FC.filter(' + mi + ')">' + d.icon + ' Module ' + (mi+1) + ' (' + cnt + ')</button>';
+    });
+    el.innerHTML = html;
+  }
+
+  function getTotalCards(modFilter) {
+    var t = 0;
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(s){ if(s.type==='quiz') t++; });
+    });
+    return t;
+  }
+
+  return {
+    open: function() {
+      // Hide main lesson content, show flashcard panel
+      document.getElementById('band').style.display   = 'none';
+      document.getElementById('cv-wrap').style.display = 'none';
+      document.getElementById('cs').style.display      = 'none';
+      document.getElementById('fnav').style.display    = 'none';
+      document.getElementById('cert').style.display    = 'none';
+      document.getElementById('fc-panel').classList.add('open');
+      // Scroll fc-panel to top immediately
+      var fp = document.getElementById('fc-panel');
+      if (fp) fp.scrollTop = 0;
+      window.scrollTo(0, 0);
+      // Mark sidebar button active
+      document.getElementById('fc-sb-btn').classList.add('active');
+
+      marks = { easy:0, skip:0, hard:0 };
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      renderFilters();
+      render();
+      updateStats();
+
+      // Keyboard handler
+      document.removeEventListener('keydown', FC._keyHandler);
+      document.addEventListener('keydown', FC._keyHandler);
+    },
+
+    close: function() {
+      document.getElementById('band').style.display   = '';
+      document.getElementById('cv-wrap').style.display = '';
+      document.getElementById('cs').style.display      = '';
+      document.getElementById('fnav').style.display    = '';
+      document.getElementById('fc-panel').classList.remove('open');
+      document.getElementById('fc-sb-btn').classList.remove('active');
+      document.removeEventListener('keydown', FC._keyHandler);
+    },
+
+    filter: function(modFilter) {
+      filterMod = modFilter;
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      marks = { easy:0, skip:0, hard:0 };
+      renderFilters();
+      render();
+      updateStats();
+    },
+
+    flip: function() {
+      flipped = !flipped;
+      var wrap = document.getElementById('fc-card');
+      var rb   = document.getElementById('fc-reveal-btn');
+      var bb   = document.getElementById('fc-back-btn');
+      if (wrap) wrap.classList.toggle('revealed', flipped);
+      if (rb)   rb.style.display = flipped ? 'none' : '';
+      if (bb)   bb.style.display = flipped ? '' : 'none';
+    },
+
+    next: function() {
+      if (idx < cards.length - 1) { idx++; render(); }
+      else { toast('End of deck! Great work 🎉', '✅'); }
+    },
+
+    prev: function() {
+      if (idx > 0) { idx--; render(); }
+    },
+
+    rate: function(type) {
+      marks[type]++;
+      updateStats();
+      this.next();
+    },
+
+    _keyHandler: function(e) {
+      var panel = document.getElementById('fc-panel');
+      if (!panel || !panel.classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === 'l') FC.next();
+      else if (e.key === 'ArrowLeft' || e.key === 'j') FC.prev();
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); FC.flip(); }
+      else if (e.key === '1') FC.rate('easy');
+      else if (e.key === '2') FC.rate('skip');
+      else if (e.key === '3') FC.rate('hard');
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

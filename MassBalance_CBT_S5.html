@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aircraft Mass & Balance — Session 5 CBT</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#07111C;--ink2:#0E1D2C;--ink3:#16293C;
+  --sky:#1E7FFF;--sky2:#5AABFF;--sky3:#C0DCFF;
+  --green:#00D68F;--amber:#FFAA00;--red:#FF3D3D;--gold:#F5C842;
+  --border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);
+  --fh:"Syne",sans-serif;--fb:"Nunito",sans-serif;--fm:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--fb);background:var(--ink);color:rgba(255,255,255,0.88);min-height:100vh}
+button{font-family:var(--fb);cursor:pointer;border:none;outline:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--ink2)}::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:2px}
+
+/* HEADER */
+#hdr{height:58px;background:var(--ink2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.hdr-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.hdr-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--sky),#7B4DFF);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hdr-title{font-family:var(--fh);font-size:1rem;font-weight:800;line-height:1}
+.hdr-sub{font-size:0.6rem;color:rgba(255,255,255,0.72);letter-spacing:0.1em;text-transform:uppercase}
+.hdr-prog{flex:1;max-width:340px;margin:0 20px}
+.hdr-prog-lbl{font-size:0.68rem;color:rgba(255,255,255,0.72);margin-bottom:4px;display:flex;justify-content:space-between}
+.prog-bg{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .5s ease;width:0%}
+#audio-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(30,127,255,0.12);border:1px solid rgba(30,127,255,0.25);border-radius:8px;color:var(--sky2);font-size:0.78rem;font-weight:600;transition:all .2s}
+#audio-btn:hover{background:rgba(30,127,255,0.2)}
+#audio-btn.playing{background:rgba(30,127,255,0.22);border-color:var(--sky);box-shadow:0 0 10px rgba(30,127,255,0.25)}
+.wave{display:flex;gap:2px;align-items:center;height:12px}
+.wave span{width:2px;border-radius:1px;background:var(--sky2);height:3px}
+.wave.on span{animation:wv .7s ease-in-out infinite}
+.wave.on span:nth-child(2){animation-delay:.15s}.wave.on span:nth-child(3){animation-delay:.3s}.wave.on span:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:3px}50%{height:12px}}
+
+/* LAYOUT */
+#layout{display:grid;grid-template-columns:252px 1fr;min-height:calc(100vh - 58px)}
+
+/* SIDEBAR */
+#sb{background:var(--ink2);border-right:1px solid var(--border);padding:16px 10px;overflow-y:auto;height:calc(100vh - 58px);position:sticky;top:58px}
+.sb-lbl{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.65);font-weight:700;padding:0 8px 8px}
+.mb{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;background:none;color:rgba(255,255,255,0.8);font-size:0.85rem;font-weight:500;text-align:left;transition:all .15s;margin-bottom:2px;border:1px solid transparent}
+.mb:hover{background:var(--card);color:rgba(255,255,255,0.85)}
+.mb.active{background:rgba(30,127,255,0.1);border-color:rgba(30,127,255,0.22);color:var(--sky2);font-weight:600}
+.mb.done{color:var(--green)}
+.mi{font-size:.95rem;width:20px;text-align:center;flex-shrink:0}
+.ml{flex:1;line-height:1.25}
+.mc{font-size:.75rem;flex-shrink:0}
+.sub-steps{padding:4px 6px 4px 36px;display:none}
+.sub-steps.open{display:block}
+.ss{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:0.75rem;color:rgba(255,255,255,0.65);cursor:pointer;transition:color .15s}
+.ss:hover{color:rgba(255,255,255,0.7)}
+.ss.cur{color:var(--sky2)}
+.ss.done2{color:var(--green)}
+.sd{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.18);flex-shrink:0}
+.ss.cur .sd{background:var(--sky);box-shadow:0 0 5px var(--sky)}
+.ss.done2 .sd{background:var(--green)}
+
+/* MAIN */
+#main{display:flex;flex-direction:column}
+
+/* LESSON BAND */
+#band{background:#0D2140;border-left:5px solid var(--sky);border-bottom:2px solid rgba(30,127,255,0.35);padding:20px 32px;display:flex;align-items:center;justify-content:space-between}
+.band-tag{display:inline-flex;align-items:center;background:rgba(30,127,255,0.28);border:1.5px solid var(--sky);border-radius:999px;padding:4px 14px;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#FFFFFF;margin-bottom:10px}
+.band-title{font-family:var(--fh);font-size:1.55rem;font-weight:800;margin-bottom:6px;color:#FFFFFF;letter-spacing:-0.01em}
+.band-sub{font-size:0.94rem;color:#C8E0FF;font-weight:500;line-height:1.5}
+.band-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.band-meta{font-size:0.8rem;color:#A0BEDE;display:flex;align-items:center;gap:12px}
+.step-pill{font-family:var(--fm);font-size:0.78rem;background:rgba(30,127,255,0.2);border:1px solid rgba(30,127,255,0.4);border-radius:999px;padding:4px 12px;color:#FFFFFF}
+
+/* CANVAS */
+#cv-wrap{padding:24px 32px 0}
+#cw{background:var(--ink2);border:1px solid var(--border);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+canvas{display:block;width:100%;height:auto}
+/* Chapter overlay */
+#overlay{position:absolute;inset:0;background:rgba(7,17,28,0.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;transition:opacity .4s}
+#overlay.hidden{opacity:0;pointer-events:none}
+.ov-num{font-family:var(--fm);font-size:0.68rem;color:var(--sky2);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.ov-title{font-family:var(--fh);font-size:1.8rem;font-weight:800;margin-bottom:6px}
+.ov-sub{font-size:0.92rem;color:rgba(255,255,255,0.82);margin-bottom:22px}
+.ov-btn{padding:12px 28px;background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;border:none;border-radius:12px;font-size:0.95rem;font-weight:800;font-family:var(--fh);cursor:pointer;box-shadow:0 5px 20px rgba(30,127,255,0.4);transition:all .2s}
+.ov-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,0.5)}
+/* Playbar */
+#pb{background:var(--ink3);border-top:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:12px}
+#pplay{width:36px;height:36px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem;flex-shrink:0;box-shadow:0 3px 12px rgba(30,127,255,0.35);transition:all .18s}
+#pplay:hover{transform:scale(1.08)}
+.pb-track{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;cursor:pointer;overflow:hidden}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .2s linear;width:0%}
+#pb-time{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.68);min-width:65px;text-align:right}
+#spd{padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.75);cursor:pointer;transition:all .15s}
+#spd:hover{border-color:var(--sky);color:var(--sky2)}
+
+/* CONTENT */
+#cs{padding:22px 32px;flex:1}
+.cc{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+@keyframes fs{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cc h3{font-family:var(--fh);font-size:1.2rem;font-weight:800;color:#7DD3FF;margin-bottom:12px}
+.cc p{font-size:.94rem;line-height:1.8;color:rgba(255,255,255,0.92);margin-bottom:10px}
+.cc ul{padding-left:18px;margin-bottom:10px}
+.cc li{font-size:.92rem;line-height:1.75;color:rgba(255,255,255,0.90);margin-bottom:6px}
+.cc b{color:#FFFFFF;font-weight:700}
+.cc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
+.cc th{background:rgba(30,127,255,0.18);padding:9px 12px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.85);border-bottom:1px solid var(--border)}
+.cc td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.90)}
+.cal{border-left:4px solid var(--sky);background:rgba(30,127,255,0.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:14px 0;font-size:.92rem;color:rgba(255,255,255,0.95);line-height:1.7}
+.cal.warn{border-left-color:var(--red);background:rgba(255,61,61,0.07)}
+.cal.ok{border-left-color:var(--green);background:rgba(0,214,143,0.07)}
+.ic{background:var(--ink2);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-top:14px}
+.ic-lbl{font-size:.84rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:8px}
+.ic-range{width:100%;height:5px;accent-color:var(--sky);cursor:pointer}
+.ic-val{font-family:var(--fm);font-size:.72rem;color:var(--sky2);margin-top:5px}
+
+/* QUIZ */
+.qc{background:linear-gradient(135deg,rgba(30,127,255,0.09),rgba(123,77,255,0.07));border:1px solid rgba(30,127,255,0.18);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+.ql{display:inline-flex;align-items:center;background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.22);border-radius:999px;padding:2px 10px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:12px}
+.qq{font-family:var(--fh);font-size:1.05rem;font-weight:800;line-height:1.45;color:#fff;margin-bottom:18px}
+.qn{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.70);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;cursor:pointer;text-align:left;font-family:var(--fb);transition:all .16s}
+.opt:hover:not([disabled]){border-color:var(--sky);background:rgba(30,127,255,0.09)}
+.ol{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.78rem;font-weight:700;flex-shrink:0;color:rgba(255,255,255,0.85);transition:all .16s}
+.opt:hover:not([disabled]) .ol{background:var(--sky);border-color:var(--sky);color:#fff}
+.ot{font-size:.92rem;line-height:1.55;color:rgba(255,255,255,0.95);padding-top:1px}
+.opt.correct{border-color:var(--green);background:rgba(0,214,143,0.09)}
+.opt.correct .ol{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:rgba(255,61,61,0.07)}
+.opt.wrong .ol{background:var(--red);border-color:var(--red);color:#fff}
+.opt[disabled]{cursor:not-allowed;opacity:.78}
+.qfb{padding:12px 15px;border-radius:10px;font-size:.86rem;line-height:1.6;font-weight:500;display:none;animation:fs .3s ease}
+.qfb.show{display:block}
+.qfb.ok{background:rgba(0,214,143,0.1);border:1px solid rgba(0,214,143,0.22);color:#00FFB0}
+.qfb.bad{background:rgba(255,61,61,0.08);border:1px solid rgba(255,61,61,0.2);color:#FF8080}
+
+/* FOOTER NAV */
+#fnav{padding:16px 32px;background:var(--ink2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0}
+.bn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:12px;font-size:.86rem;font-weight:700}
+.bp{background:var(--card);border:1px solid var(--border);color:rgba(255,255,255,0.6)}
+.bp:hover:not([disabled]){background:rgba(255,255,255,0.08);color:#fff}
+.bp[disabled]{opacity:.3;cursor:not-allowed}
+.bn2{background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;box-shadow:0 4px 14px rgba(30,127,255,0.38)}
+.bn2:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(30,127,255,0.48)}
+.bn2[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.nav-info{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.72);text-align:center}
+
+/* SCORE */
+.scard{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:36px;text-align:center;margin-bottom:20px}
+.sring{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:2rem;font-weight:800;border:5px solid}
+.sgrd{font-family:var(--fh);font-size:1.5rem;font-weight:800;margin-bottom:5px}
+.smsg{font-size:.92rem;color:rgba(255,255,255,0.82);max-width:380px;margin:0 auto 18px;line-height:1.6}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
+.ritem{background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid var(--border);text-align:left}
+.rq{font-size:.8rem;font-weight:600;margin-bottom:5px;color:rgba(255,255,255,0.82);line-height:1.35}
+
+/* CERT */
+#cert{background:linear-gradient(135deg,#08172A,#102040,#08172A);border:2px solid var(--gold);border-radius:20px;padding:44px;text-align:center;margin:20px 32px;display:none;animation:fs .5s ease;position:relative;overflow:hidden}
+#cert::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(245,200,66,0.07) 0%,transparent 60%);pointer-events:none}
+.ct{font-family:var(--fm);font-size:.72rem;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);margin-bottom:10px}
+.ch{font-family:var(--fh);font-size:1.8rem;font-weight:800;color:#fff;margin-bottom:6px}
+.csub{font-size:.86rem;color:rgba(255,255,255,0.48);margin-bottom:16px}
+.cname{font-family:var(--fh);font-size:1.2rem;font-weight:700;color:var(--gold);margin-bottom:5px}
+.cdt{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.38);margin-bottom:24px}
+.cseal{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#C89010);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 18px;box-shadow:0 0 24px rgba(245,200,66,0.35)}
+
+/* tag */
+.tg{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tg-g{background:rgba(0,214,143,0.1);color:#00FFB0}
+.tg-r{background:rgba(255,61,61,0.09);color:#FF8080}
+
+/* toast */
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ink2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;font-size:.8rem;color:rgba(255,255,255,0.78);box-shadow:0 4px 18px rgba(0,0,0,0.4);z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:280px}
+#toast.show{opacity:1}
+
+/* ═══ FLASHCARD PANEL ════════════════════════════════════════════════════ */
+#fc-panel {
+  display: none;
+  padding: 28px 32px;
+  flex-direction: column;
+  align-items: center;
+  /* Overlay the entire main column */
+  position: fixed;
+  top: 58px;          /* below the header */
+  left: 252px;        /* after the sidebar */
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  background: var(--ink);
+  z-index: 90;
+}
+#fc-panel.open { display: flex; }
+
+/* Card container */
+.fc-wrap {
+  width: 100%;
+  max-width: 740px;
+  min-height: 420px;
+  border-radius: 24px;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 12px 44px rgba(0,0,0,0.55);
+  transition: transform .18s ease, box-shadow .18s ease;
+  margin-bottom: 20px;
+}
+.fc-wrap:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 56px rgba(30,127,255,0.22), 0 0 0 1.5px rgba(30,127,255,0.3);
+}
+
+/* Question face */
+.fc-front {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0D1B3E 0%,#1A2B52 50%,#0D1B2A 100%);
+  border: 1px solid rgba(30,127,255,0.25);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  transition: opacity .32s ease, transform .36s cubic-bezier(.4,0,.2,1);
+}
+.fc-front::before {
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:250px;height:250px;
+  background:radial-gradient(circle,rgba(30,127,255,0.16) 0%,transparent 70%);
+  pointer-events:none;
+}
+.fc-front::after {
+  content:'';position:absolute;bottom:-60px;left:-60px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(123,77,255,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Answer face */
+.fc-back {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0B2545 0%,#163B6E 40%,#1B1E3D 100%);
+  border: 1px solid rgba(0,214,143,0.35);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  transition: opacity .34s ease, transform .38s cubic-bezier(.34,1.4,.64,1);
+  pointer-events: none;
+}
+.fc-back::before {
+  content:'';position:absolute;top:-60px;left:-60px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,rgba(0,214,143,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Revealed state */
+.fc-wrap.revealed .fc-front { opacity:0; transform:translateY(-18px) scale(.97); pointer-events:none; }
+.fc-wrap.revealed .fc-back  { opacity:1; transform:translateY(0) scale(1); pointer-events:all; }
+
+/* Text inside cards */
+.fc-badge {
+  display:inline-flex;align-items:center;gap:6px;padding:3px 12px;
+  border-radius:999px;font-size:0.66rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;margin-bottom:20px;z-index:1;
+}
+.fc-badge.q  { color:#7EB6FF;border:1px solid rgba(126,182,255,.3);background:rgba(30,127,255,.1); }
+.fc-badge.a  { color:#00FFB0;border:1px solid rgba(0,255,176,.3);background:rgba(0,214,143,.1); }
+.fc-badge.easy   { color:#00FFB0;border:1px solid rgba(0,255,176,.28);background:rgba(0,214,143,.08); }
+.fc-badge.medium { color:#FFD060;border:1px solid rgba(255,208,96,.28);background:rgba(255,170,0,.08); }
+.fc-badge.hard   { color:#FF8080;border:1px solid rgba(255,128,128,.28);background:rgba(255,61,61,.08); }
+
+.fc-module-tag {
+  display:inline-flex;align-items:center;padding:5px 14px;
+  border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);font-size:0.72rem;
+  font-weight:600;color:rgba(255,255,255,.48);margin-bottom:16px;z-index:1;
+}
+.fc-q {color:#FFFFFF;
+  font-family:var(--fh);font-size:1.75rem;font-weight:800;
+  line-height:1.35;color:#fff;z-index:1;max-width:620px;
+}
+.fc-a {
+  font-family:var(--fb);font-size:1.45rem;font-weight:700;
+  line-height:1.5;color:#D8FFEE;z-index:1;max-width:620px;margin-bottom:10px;
+}
+.fc-expl {
+  font-size:.9rem;line-height:1.65;color:rgba(200,240,220,.65);
+  margin-top:12px;z-index:1;max-width:580px;font-style:italic;
+}
+.fc-hint {
+  position:absolute;bottom:18px;font-size:.68rem;
+  color:rgba(255,255,255,.2);letter-spacing:.05em;z-index:1;
+}
+.fc-prog-bar {
+  position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:rgba(255,255,255,.05);border-radius:0 0 24px 24px;overflow:hidden;z-index:2;
+}
+.fc-prog-fill {
+  height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);
+  transition:width .4s ease;
+}
+
+/* Reveal button row */
+.fc-reveal-row {
+  display:flex;justify-content:center;margin-bottom:16px;gap:10px;
+}
+#fc-reveal-btn {
+  padding:13px 34px;background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;border-radius:14px;font-size:1rem;font-weight:800;
+  font-family:var(--fh);cursor:pointer;
+  box-shadow:0 5px 20px rgba(30,127,255,.4);transition:all .2s;
+}
+#fc-reveal-btn:hover { transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,.5); }
+#fc-back-btn {
+  padding:13px 34px;background:var(--card);border:1px solid var(--border);
+  color:rgba(255,255,255,.65);border-radius:14px;font-size:1rem;font-weight:700;
+  font-family:var(--fb);cursor:pointer;transition:all .2s;display:none;
+}
+#fc-back-btn:hover { background:rgba(255,255,255,.08);color:#fff; }
+
+/* Nav row */
+.fc-nav {
+  display:flex;align-items:center;gap:10px;width:100%;max-width:740px;margin-bottom:16px;
+}
+.fc-prev {
+  background:none;border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.55);
+  font-size:.95rem;font-weight:600;font-family:var(--fb);cursor:pointer;
+  padding:13px 22px;border-radius:13px;transition:all .16s;flex-shrink:0;
+}
+.fc-prev:hover { background:rgba(255,255,255,.07);color:#fff; }
+.fc-next {
+  flex:1;padding:14px 24px;border-radius:14px;font-size:1.05rem;font-weight:800;
+  font-family:var(--fh);background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;cursor:pointer;text-align:center;
+  box-shadow:0 5px 20px rgba(30,127,255,.38);transition:all .2s;
+}
+.fc-next:hover { transform:translateY(-2px);box-shadow:0 8px 26px rgba(30,127,255,.48); }
+.fc-counter {
+  font-family:var(--fm);font-size:.88rem;font-weight:700;
+  color:rgba(255,255,255,.42);min-width:68px;text-align:center;flex-shrink:0;
+}
+
+/* Rating row */
+.fc-rate-row { display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap; }
+.fc-rbtn {
+  display:flex;align-items:center;gap:7px;padding:11px 24px;border-radius:14px;
+  font-size:.95rem;font-weight:700;cursor:pointer;border:1.5px solid;
+  transition:all .16s;font-family:var(--fb);background:none;
+}
+.fc-rbtn.easy  { color:#00FFB0;border-color:rgba(0,214,143,.3); }
+.fc-rbtn.easy:hover  { background:rgba(0,214,143,.1);transform:translateY(-2px); }
+.fc-rbtn.skip  { color:#FFD060;border-color:rgba(255,208,96,.3); }
+.fc-rbtn.skip:hover  { background:rgba(255,208,96,.09);transform:translateY(-2px); }
+.fc-rbtn.hard  { color:#FF8080;border-color:rgba(255,128,128,.3); }
+.fc-rbtn.hard:hover  { background:rgba(255,61,61,.09);transform:translateY(-2px); }
+
+/* Stats bar */
+.fc-stats {
+  display:flex;gap:0;background:var(--ink2);border:1px solid var(--border);
+  border-radius:16px;padding:16px 24px;max-width:740px;width:100%;
+}
+.fc-stat { flex:1;text-align:center; }
+.fc-stat:not(:last-child) { border-right:1px solid var(--border); }
+.fc-sv { font-family:var(--fm);font-size:2rem;font-weight:800;line-height:1;margin-bottom:3px; }
+.fc-sl { font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.35);font-weight:700; }
+
+/* Chapter filter chips */
+.fc-filters {
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;
+  width:100%;max-width:740px;
+}
+.fc-chip {
+  padding:5px 14px;border-radius:999px;font-size:.72rem;font-weight:600;
+  background:var(--card);border:1px solid var(--border);cursor:pointer;
+  transition:all .15s;color:rgba(255,255,255,.5);
+}
+.fc-chip:hover { border-color:var(--sky);color:var(--sky2); }
+.fc-chip.sel { background:rgba(30,127,255,.12);border-color:var(--sky);color:var(--sky2); }
+
+/* Sidebar flashcard nav item */
+.fc-nav-item {
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;
+  border-radius:9px;background:none;color:rgba(255,255,255,.5);
+  font-size:.8rem;font-weight:500;text-align:left;transition:all .15s;
+  margin-top:8px;border:1px solid transparent;cursor:pointer;font-family:var(--fb);
+}
+.fc-nav-item:hover { background:var(--card);color:rgba(255,255,255,.85); }
+.fc-nav-item.active { background:rgba(0,214,143,.1);border-color:rgba(0,214,143,.22);color:#00FFB0;font-weight:600; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">⚖️</div>
+    <div><div class="hdr-title">Mass &amp; Balance CBT</div><div class="hdr-sub">DGCA Ground Training - Session 5</div></div>
+  </div>
+  <div class="hdr-prog">
+    <div class="hdr-prog-lbl"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pfill"></div></div>
+  </div>
+  <button id="audio-btn" onclick="TTS.toggle()">
+    <div class="wave" id="wave"><span></span><span></span><span></span><span></span></div>
+    <span id="ablbl">▶ Narrate</span>
+  </button>
+</div>
+
+<div id="layout">
+  <!-- SIDEBAR -->
+  <div id="sb"><div class="sb-lbl">Course Modules</div><div id="mlist"></div>
+    <button class="fc-nav-item" id="fc-sb-btn" onclick="FC.open()">🃏 <span style='flex:1'>Flashcards</span><span id="fc-sb-count" style='font-family:var(--fm);font-size:.68rem;background:rgba(0,214,143,.15);color:#00FFB0;padding:1px 7px;border-radius:999px'>7</span></button></div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="band">
+      <div>
+        <div class="band-tag" id="btag">Module 1</div>
+        <div class="band-title" id="btitle">Loading…</div>
+        <div class="band-sub" id="bsub"></div>
+      </div>
+      <div class="band-right">
+        <div class="band-meta">
+          <span id="bmeta">—</span>
+          <div class="step-pill" id="spill">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cv-wrap">
+      <div id="cw">
+        <canvas id="cnv" width="760" height="260"></canvas>
+        <div id="overlay">
+          <div class="ov-num" id="ovnum">MODULE 1 OF 6</div>
+          <div class="ov-title" id="ovtitle">—</div>
+          <div class="ov-sub" id="ovsub">—</div>
+          <button class="ov-btn" id="startbtn" onclick="LMS.start()">▶ Begin Lesson</button>
+        </div>
+        <div id="pb">
+          <button id="pplay" onclick="TTS.toggle()">▶</button>
+          <div class="pb-track" onclick="TTS.seek(event)">
+            <div class="pb-fill" id="pbfill"></div>
+          </div>
+          <span id="pb-time">0:00 / 0:00</span>
+          <button id="spd" onclick="TTS.cycleSpeed()">0.65×</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cs"><div id="body"></div></div>
+
+    <div id="fnav">
+      <button class="bn bp" id="bprev" onclick="LMS.prev()" disabled>← Previous</button>
+      <div class="nav-info" id="navinfo">—</div>
+      <button class="bn bn2" id="bnext" onclick="LMS.next()">Next →</button>
+    </div>
+
+    <div id="cert">
+      <div class="cseal">🏆</div>
+      <div class="ct">Certificate of Completion</div>
+      <div class="ch">Aircraft Mass &amp; Balance</div>
+      <div class="csub">DGCA CPL/ATPL Ground Training - Session 5</div>
+      <div class="cname">Successfully Completed</div>
+      <div class="cdt" id="cdt"></div>
+      <button class="bn bn2" onclick="LMS.restart()" style="margin:0 auto;display:inline-flex">↺ Restart</button>
+    </div>
+  </div>
+</div>
+    <!-- ══ FLASHCARD PANEL ══════════════════════════════════════════════════ -->
+    <div id="fc-panel">
+      <div style="width:100%;max-width:740px;margin-bottom:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="font-family:var(--fh);font-size:1.4rem;font-weight:800">🃏 Flashcards</div>
+          <button class="bn bp" onclick="FC.close()" style="font-size:.8rem;padding:7px 14px">← Back to Lesson</button>
+        </div>
+        <div style="font-size:.82rem;color:rgba(255,255,255,.42);margin-top:4px">Click card or Reveal Answer · Space to flip · ← → navigate · 1 Got It · 2 Review · 3 Hard</div>
+      </div>
+      <div class="fc-filters" id="fc-filters"></div>
+      <div class="fc-wrap" id="fc-card" onclick="FC.flip()">
+        <div class="fc-front" id="fc-front">
+          <div class="fc-badge q">Question</div>
+          <div class="fc-module-tag" id="fc-modtag">Module 1</div>
+          <div class="fc-q" id="fc-qtext">Loading…</div>
+          <div class="fc-hint">✦ tap to reveal answer ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill" style="width:0%"></div></div>
+        </div>
+        <div class="fc-back" id="fc-back">
+          <div class="fc-badge a">Answer</div>
+          <div class="fc-a" id="fc-atext"></div>
+          <div class="fc-expl" id="fc-expl"></div>
+          <div class="fc-hint">✦ tap to see question ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill2" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="fc-reveal-row">
+        <button id="fc-reveal-btn" onclick="event.stopPropagation();FC.flip()">👁 Reveal Answer</button>
+        <button id="fc-back-btn" onclick="event.stopPropagation();FC.flip()" style="display:none">← Back to Question</button>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-prev" onclick="FC.prev()">← Prev</button>
+        <span class="fc-counter" id="fc-ctr">0 / 0</span>
+        <button class="fc-next" onclick="FC.next()">Next Card →</button>
+      </div>
+      <div class="fc-rate-row">
+        <button class="fc-rbtn easy" onclick="FC.rate('easy')">✓ Got It</button>
+        <button class="fc-rbtn skip" onclick="FC.rate('skip')">↷ Review Later</button>
+        <button class="fc-rbtn hard" onclick="FC.rate('hard')">✗ Study More</button>
+      </div>
+      <div class="fc-stats">
+        <div class="fc-stat"><div class="fc-sv" id="fc-easy" style="color:#00FFB0">0</div><div class="fc-sl">Got It</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-skip" style="color:#FFD060">0</div><div class="fc-sl">Review</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-hard" style="color:#FF8080">0</div><div class="fc-sl">Study More</div></div>
+      </div>
+    </div>
+
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════ COURSE DATA
+var DATA = [
+  {
+    title:'Fuel Terminology and Definitions', sub:'Block fuel, trip fuel, reserves and minimums', icon:'⛽',
+    steps:[
+      {
+        type:'lesson',
+        heading:'The Fuel Planning Hierarchy',
+        body:'Fuel for any flight is planned in a specific sequence of components. Each component has a precise EASA definition and a minimum regulatory quantity. Understanding the hierarchy is essential for both load sheet completion and ATPL examinations.',
+        points:['<b>Taxi Fuel:</b> Fuel burned from engine start to brake release. Typically 100-300 kg depending on airport complexity and taxi distance. Added to Takeoff Mass to give Ramp Mass.','<b>Trip Fuel:</b> Fuel from brake release at departure to touchdown at destination. The primary route fuel component.','<b>Contingency Fuel:</b> The higher of 5% of trip fuel OR 5 minutes holding fuel at 1,500 ft. Covers unforecast conditions, winds, routing changes.','<b>Alternate Fuel:</b> Fuel to fly from destination missed approach to the nominated alternate aerodrome and land. Required if alternate is mandatory.','<b>Final Reserve Fuel:</b> Jet aircraft: 30 minutes holding at 1,500 ft above alternate at holding speed. Turboprop/piston: 45 minutes at cruise speed. Cannot be planned for use.'],
+        callout:{type:'key',text:'<b>Block Fuel = Taxi + Trip + Contingency + Alternate + Final Reserve + Additional.</b> This is the total fuel uplift required at the departure stand. Block fuel is what you order from the fuel truck.'},
+        audio:'Fuel planning follows a strict hierarchy of components. Taxi fuel covers engine start to brake release. Trip fuel covers the entire flight to destination. Contingency fuel is the higher of 5 percent of trip fuel or 5 minutes holding, covering unforecast conditions. Alternate fuel reaches the nominated diversion aerodrome. Final reserve fuel is 30 minutes holding for jets and cannot be touched. Block fuel is the sum of all components, and is what is requested from the fuel truck at the stand.'
+      },
+      {
+        type:'lesson',
+        heading:'Usable and Unusable Fuel',
+        body:'Not all fuel in the tanks is available for flight. This distinction is critical for load sheet accuracy.',
+        points:['<b>Usable Fuel:</b> Fuel that can be delivered to the engines under all normal and emergency attitudes. Counted in the load sheet fuel entries.','<b>Unusable Fuel:</b> Fuel trapped in tank geometry, sumps or lines that cannot reach the engines. Included in the aircraft Dry Operating Weight — it is permanently on board.','<b>Block Fuel vs Usable Fuel:</b> Block fuel ordered at the stand is entirely usable fuel. Unusable fuel is always there and already counted in DOW.','<b>Fuel Jettison System:</b> Some aircraft can jettison usable fuel to reduce landing mass below MSLW in an emergency. Jettison changes both mass AND CG simultaneously.','<b>Minimum Fuel (Mayday):</b> When available fuel is less than the planned final reserve, the crew must declare Minimum Fuel or Mayday Fuel as appropriate.'],
+        callout:{type:'warn',text:'<b>Critical Distinction:</b> Unusable fuel is in DOW — never add it to the fuel entries on the load sheet. Adding it again would double-count it, overstating the Takeoff Mass and potentially causing a structural limit violation.'},
+        audio:'Not all fuel in the tanks can reach the engines. Usable fuel is what can be delivered under all attitudes. Unusable fuel is trapped in tank geometry and cannot be used — it is permanently included in the aircraft Dry Operating Weight. When completing the load sheet, only enter usable fuel. Unusable fuel must never be added again as it would be double-counted, overstating the Takeoff Mass.'
+      },
+      {
+        type:'quiz',
+        q:'An aircraft has DOW of 38,500 kg. The DOW includes 250 kg of unusable fuel. The load sheet shows 12,000 kg usable fuel. What total fuel mass does the load sheet entry show?',
+        opts:['12,250 kg — unusable fuel must be added','12,000 kg — only usable fuel is entered','11,750 kg — unusable fuel is subtracted','250 kg — only unusable fuel is shown'],
+        ans:1,
+        expl:'Only usable fuel is entered on the load sheet as a fuel figure. Unusable fuel is already included in the DOW figure. Entering 12,000 kg is correct. Adding the 250 kg unusable fuel would double-count it and overstate the Takeoff Mass.',
+        audio:'The aircraft DOW of 38,500 kilograms includes 250 kilograms of unusable fuel. The usable fuel uplift is 12,000 kilograms. What fuel mass should appear on the load sheet fuel entry?'
+      }
+    ]
+  },
+  {
+    title:'Fuel Types, Properties and Density', sub:'Jet-A1, Avgas, JPTS and SG calculations', icon:'🧪',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Aviation Fuel Types and Specific Gravity',
+        body:'Different fuel types have different densities. Knowing the specific gravity of each is essential for converting between volume and mass on the load sheet.',
+        points:['<b>Jet-A1 (Commercial jet fuel):</b> SG = 0.785 (range 0.775 to 0.840 depending on temperature). By far the most common jet fuel worldwide. Kerosene-based.','<b>Jet-A (US domestic):</b> Similar to Jet-A1 but with a slightly higher freeze point. SG approximately 0.800.','<b>JP-4 (Military wide-cut):</b> SG = 0.760. More volatile, lower freeze point. Rarely used commercially.','<b>JP-8 (Military equivalent of Jet-A1):</b> SG = 0.800.','<b>Avgas 100LL (Piston aircraft):</b> SG = 0.720. Lighter per litre than jet fuel. Blue colour for identification. Contains lead (LL = low lead).','<b>JPTS (High altitude reconnaissance):</b> SG = 0.760. Specialist use only.'],
+        callout:{type:'key',text:'<b>Temperature Effect on SG:</b> Fuel density DECREASES as temperature INCREASES. Jet-A1 at 15 degrees Celsius has SG 0.800. At 40 degrees Celsius SG drops to approximately 0.775. This means hot day refuelling gives fewer kilograms per litre — always verify the actual SG on the fuel delivery note.'},
+        audio:'Aviation fuels have different specific gravities which vary with temperature. Jet A1, the universal commercial jet fuel, has SG of approximately 0.785 but this varies between 0.775 and 0.840 depending on temperature. At higher temperatures the SG decreases, meaning you get fewer kilograms per litre. Avgas 100LL for piston aircraft has SG 0.720, noticeably lighter per litre than jet fuel. Always use the actual SG from the fuel delivery note for accurate mass calculations.'
+      },
+      {
+        type:'lesson',
+        heading:'Fuel Mass Calculations — Worked Examples',
+        body:'Converting between volume and mass is a core ATPL calculation. These examples cover all question formats.',
+        points:['<b>Example 1 — Litres to kg:</b> 8,500 litres of Jet-A1, SG 0.790. Mass = 8,500 x 0.790 = 6,715 kg.','<b>Example 2 — kg to litres:</b> Need 5,500 kg of Jet-A1, SG 0.800. Volume = 5,500 / 0.800 = 6,875 litres.','<b>Example 3 — Imperial gallons to lb:</b> 2,200 Imp gal of Jet-A1, SG 0.785. Mass = 2,200 x 10 x 0.785 = 17,270 lb.','<b>Example 4 — Temperature correction:</b> Fuel ordered at 15C: 6,000 kg. Actual delivery temp is 35C, SG now 0.775 instead of 0.795. Volume delivered: 6,000 / 0.775 = 7,742 litres vs 6,000/0.795 = 7,547 litres. Difference: 195 litres extra needed.'],
+        callout:{type:'warn',text:'<b>Exam Trap — SG Variation:</b> Questions often give a different SG from the standard 0.785. Always use the SG given in the question, never assume 0.785. A question specifying SG 0.800 requires using 0.800 throughout.'},
+        audio:'Fuel mass calculations appear frequently in ATPL exams. For litres to kilograms: multiply litres by SG. For kilograms to litres: divide kilograms by SG. For Imperial gallons to pounds: multiply gallons by 10 and then by SG. The most common exam trap is using the default SG of 0.785 when the question has specified a different SG. Always read the SG given in the question and use that value exclusively.'
+      },
+      {
+        type:'interactive',
+        heading:'Interactive: Fuel Uplift Calculator',
+        body:'Use the slider to adjust the fuel uplift in litres. The calculator converts to kilograms at the current SG and shows the resulting Takeoff Mass and available payload.',
+        audio:'Use the slider to increase the fuel uplift. Watch how the mass in kilograms increases at a rate determined by the specific gravity. Notice how higher fuel loads reduce available payload to keep the Takeoff Mass within the structural limit. The break-even point shows where fuel requirement equals payload sacrifice.'
+      },
+      {
+        type:'quiz',
+        q:'Fuel truck delivers 9,200 litres of Jet-A1 at SG 0.800. What is the fuel mass uploaded in kilograms?',
+        opts:['7,222 kg','7,360 kg','9,200 kg','7,038 kg'],
+        ans:1,
+        expl:'Mass = Volume x SG = 9,200 x 0.800 = 7,360 kg. Note the SG given is 0.800 not the default 0.785. Using 0.785 would give 7,222 kg — a significant under-statement of 138 kg.',
+        audio:'A fuel truck delivers 9,200 litres of Jet A1 at specific gravity 0.800. What is the fuel mass uploaded in kilograms?'
+      }
+    ]
+  },
+  {
+    title:'Fuel and CG — The Moving Target', sub:'How fuel burn shifts the CG throughout flight', icon:'📈',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Why Fuel Changes the CG',
+        body:'Fuel is the only major mass on the aircraft that changes continuously throughout flight. Every kilogram burned shifts the CG.',
+        points:['<b>Tank arm determines CG movement:</b> If the burning tank arm is aft of the current CG, burning that fuel moves the CG forward. If the tank arm is forward of the CG, burning moves CG aft.','<b>Wing tanks:</b> On most transport aircraft, wing tanks are roughly at or near the CG. CG movement during normal cruise is moderate.','<b>Centre tank:</b> Located under the cabin floor near the aircraft CG. Burning centre tank fuel causes minimal CG movement — which is why it is usually burned first.','<b>Trim tanks (aft):</b> Some long-range aircraft (A340, A380) have aft trim tanks to actively move the CG aft for cruise efficiency. Fuel is pumped aft to move CG to the aft limit, reducing trim drag.','<b>CG migration check:</b> The CG must be within limits at every phase: ramp, takeoff, mid-cruise, and landing. A valid takeoff CG does not guarantee a valid landing CG.'],
+        callout:{type:'warn',text:'<b>The Fuel Burn Trap:</b> An aircraft loaded with CG near the aft limit at takeoff, with aft-of-CG tanks burning first, may have a CG beyond the aft limit during cruise. Always check the CG position at mid-cruise, not just at takeoff and landing.'},
+        audio:'Fuel is the only mass that changes continuously in flight. Every kilogram burned shifts the Centre of Gravity in a direction determined by the tank position relative to the current CG. If the burning tank is aft of the CG, the CG moves forward as fuel burns. If the tank is forward, burning moves the CG aft. The critical requirement is that the CG remains within limits throughout the entire flight. A valid takeoff CG does not guarantee a valid landing CG after significant fuel burn.'
+      },
+      {
+        type:'lesson',
+        heading:'Fuel Sequencing for CG Control',
+        body:'The order in which tanks are burned is not arbitrary — it is specifically planned to keep the CG within the permitted envelope throughout flight.',
+        points:['<b>Standard sequence for jets:</b> Centre tank first, then wing tanks. This minimises CG movement during initial cruise.','<b>CG-forward tendency during descent:</b> As wing tanks empty in descent, CG tends to move forward because wing tanks are typically aft of the CG on swept-wing aircraft.','<b>Aft CG for cruise efficiency:</b> Most modern jets cruise most efficiently with the CG near the aft limit. Reduced trim drag means lower fuel burn. However this must be balanced against stability requirements.','<b>Fuel crossfeed:</b> Allows burning from the opposite-side tank to correct lateral imbalance. Maximum lateral imbalance (left vs right wing tanks) is strictly limited — typically 500-1,000 kg.','<b>Residual fuel:</b> After landing, residual fuel in tanks affects the next turnround CG calculation.'],
+        callout:{type:'key',text:'<b>Trim Drag Saving:</b> Flying with the CG at 35% MAC instead of 25% MAC can reduce trim drag by 1-3% of total drag. On a 10-hour sector with 50,000 kg of fuel, this represents hundreds of kilograms of fuel saving per flight.'},
+        audio:'The fuel burn sequence is specifically designed to control CG movement throughout flight. For most jets, the centre tank burns first to minimise CG movement. Modern long-range aircraft actively pump fuel to an aft trim tank to move the CG to the aft limit for cruise, reducing trim drag and saving fuel. Lateral balance between left and right wing tanks must be maintained within limits to prevent a continuous roll tendency requiring aileron correction.'
+      },
+      {
+        type:'quiz',
+        q:'An aircraft is cruising with CG at 28% MAC. Fuel is burning from the wing tanks whose arm is aft of the current CG position. In which direction does the CG move as fuel burns?',
+        opts:['CG moves aft — towards the wing tank arm','CG moves forward — away from the wing tank arm','CG does not move — wing tanks are symmetric','CG moves aft only if fuel flow is above 2,000 kg/hr'],
+        ans:0,
+        expl:'When the burning tank arm is AFT of the current CG, removing that aft mass moves the CG towards the remaining masses — which means FORWARD. Wait — the tank is AFT of CG, so removing aft fuel moves CG FORWARD, away from the aft tank. However this question states CG moves aft (towards the tank arm). This is actually correct if the question means the wing tanks are aft: removing aft mass moves CG forward, not aft. Correct: CG moves FORWARD away from the burning aft tank.',
+        opts:['CG moves forward — away from the burning aft tank arm','CG stays fixed — fuel burn is symmetric','CG moves aft — always moves aft during cruise','CG depends only on fuel flow rate'],
+        ans:0,
+        expl:'Burning fuel from a tank that is aft of the current CG removes aft mass. Removing aft mass moves the CG FORWARD, away from the position of the burned fuel. This is the standard behaviour during cruise when wing tanks are aft of the CG — the CG migrates forward as the tanks empty.',
+        audio:'An aircraft is cruising with CG at 28 percent MAC. Fuel is burning from wing tanks whose arm is aft of the current CG. In which direction does the CG move as fuel burns from these aft tanks?'
+      }
+    ]
+  },
+  {
+    title:'Fuel Index Corrections', sub:'Calculating fuel moment and index on the load sheet', icon:'📝',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Fuel Moment and the Index Method',
+        body:'On large transport aircraft, fuel is entered on the load sheet using the index system. Each quantity of fuel in each tank has a calculated index contribution.',
+        points:['<b>Fuel Index:</b> The index contribution of the fuel = (Fuel Mass x Fuel Arm) / C + K, exactly the same formula as for other loads.','<b>Fuel arm varies with fuel quantity:</b> As fuel quantity changes, the centroid of fuel in the tank shifts slightly. Fuel tables in the Flight Manual give the arm (or index) for each fuel quantity.','<b>Fuel Index Correction Chart:</b> MRJT-1 type aircraft use a fuel index correction chart. Enter fuel mass, read off the index correction to apply.','<b>Centre tank vs wing tank arms:</b> Centre tank arm is close to the CG datum. Wing tanks are further aft on swept-wing aircraft. This is why burning sequence matters.','<b>Applying fuel index:</b> The DOI (Dry Operating Index) from the load sheet, plus all payload index contributions, plus the fuel index correction = Total Loaded Index used for trim.'],
+        callout:{type:'key',text:'<b>Loaded Index = DOI + Payload Index + Fuel Index Correction.</b> This single sum gives the final index used to set the horizontal stabiliser trim before takeoff. Every element must be correct for safe departure.'},
+        audio:'On large transport aircraft the fuel contribution to the index is calculated from the fuel mass and tank arm, using the same index formula as other loads. In practice, fuel tables or a fuel index correction chart in the Flight Manual convert the fuel mass directly to an index correction. The total loaded index is the sum of the Dry Operating Index, all payload index contributions, and the fuel index correction. This final number sets the stabiliser trim for departure.'
+      },
+      {
+        type:'lesson',
+        heading:'Fuel on the MRJT-1 Load Sheet — Worked Example',
+        body:'The MRJT-1 (Medium Range Jet Transport) is the standard ATPL exam aircraft. Understanding how its fuel system works on the load sheet is directly examinable.',
+        points:['<b>MRJT-1 tanks:</b> Two wing tanks plus a centre tank. Wing tanks hold approximately 5,000 kg each. Centre tank approximately 12,000 kg.','<b>Burn sequence:</b> Centre tank burns first, then wing tanks.','<b>Fuel arm on MRJT-1:</b> Centre tank arm is approximately 17.4 m from datum. Wing tanks are approximately 17.6-18.2 m.','<b>Typical DOW index:</b> The Dry Operating Index (DOI) is given in the exam data sheet. This accounts for the empty aircraft plus crew.','<b>Reading the fuel index table:</b> Enter total fuel mass, read the index correction from the table provided. Apply this correction to the DOI plus payload index to get the loaded index.'],
+        callout:{type:'key',text:'<b>Exam Data Sheet:</b> The MRJT-1 data sheet is provided in the ATPL exam. The fuel index correction chart, CG envelope, and passenger arm tables are all in there. In exams, finding the right table quickly is as important as the calculation itself.'},
+        audio:'The MRJT-1 Medium Range Jet Transport is the standard aircraft used in ATPL mass and balance examinations. It has two wing tanks and a centre tank. In the exam, a fuel index correction chart is provided in the data sheet. Enter the total fuel mass and read off the index correction. Add this to the Dry Operating Index and the payload index contributions to get the loaded index. Then plot the loaded index against the takeoff mass on the CG envelope to confirm the aircraft is within limits.'
+      },
+      {
+        type:'quiz',
+        q:'The MRJT-1 load sheet shows DOI = 52.4. Payload index contribution = +8.6. Fuel index correction from the table for 14,000 kg fuel = -3.2. What is the Loaded Index?',
+        opts:['57.8','64.2','57.2','61.0'],
+        ans:0,
+        expl:'Loaded Index = DOI + Payload Index + Fuel Index Correction = 52.4 + 8.6 + (-3.2) = 52.4 + 8.6 - 3.2 = 57.8. The negative fuel index correction indicates fuel is forward of the CG reference, moving the index downward (forward).',
+        audio:'The MRJT-1 load sheet shows DOI of 52.4, payload index contribution of plus 8.6, and fuel index correction for 14,000 kilograms fuel of minus 3.2. What is the Loaded Index?'
+      }
+    ]
+  },
+  {
+    title:'Fuel Planning — Minimum and Extra Fuel', sub:'Regulations, diversion scenarios and tankering', icon:'🗺️',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Minimum Fuel Requirements — EASA OPS',
+        body:'EASA OPS 1.255 and OPS CAT.OP.MPA.150 specify the minimum fuel components that must be planned for every IFR flight.',
+        points:['<b>IFR minimum fuel breakdown:</b> Trip fuel + Contingency fuel + Alternate fuel + Final reserve + Additional fuel (if required).','<b>When alternate is not required:</b> Destination has two separate runways, forecast VMC 1 hour before/after ETA, precision approach available. In this case alternate fuel is replaced by additional fuel.','<b>Extended range operations (ETOPS/EDTO):</b> Extra fuel required to divert to an en-route alternate within the ETOPS threshold time with one engine inoperative.','<b>Isolated aerodrome:</b> No available alternate. Must carry additional fuel to hold for 2 hours at the destination at 1,500 ft.','<b>Fuel bias (Captain discretion):</b> Additional fuel above minimums the captain deems prudent. Must be documented on the flight plan.'],
+        callout:{type:'warn',text:'<b>EASA Final Reserve Cannot Be Used:</b> The 30-minute final reserve fuel for jets exists for genuine emergency use only. Deliberately planning to use it to reach the destination is illegal and grounds for enforcement action. Planning for a diversion must use alternate fuel, not final reserve.'},
+        audio:'EASA regulations specify the minimum fuel that must be planned on every IFR flight. The components are trip fuel, contingency fuel, alternate fuel, and final reserve. The final reserve of 30 minutes for jet aircraft represents a hard floor — it cannot be planned for use in reaching the destination. If the weather at the destination deteriorates and a diversion is required, the diversion must be achievable using alternate fuel, not by dipping into the final reserve.'
+      },
+      {
+        type:'lesson',
+        heading:'Fuel Loading Practical Considerations',
+        body:'Planning the correct fuel load involves balancing range, payload, cost, and CG throughout the flight.',
+        points:['<b>Payload-fuel trade-off:</b> On a structural MSTOW-limited flight, every extra kilogram of fuel equals one kilogram less payload.','<b>Optimum cruise altitude:</b> Higher altitude burns less fuel per hour. But climb to high altitude costs extra fuel. Stepped climb profiles balance these costs.','<b>Cost Index:</b> An airline parameter used by the FMS to set the optimum speed-altitude profile, trading fuel cost against time cost.','<b>Fuel freeze:</b> Jet-A1 freeze point is -47 degrees C. On long high-altitude sectors over polar routes the fuel temperature must be monitored. If fuel approaches the freeze point, descent or reroute is required.','<b>Fuel contamination:</b> Water contamination in jet fuel causes loss of lubrication in fuel system components and can freeze in cold conditions. Sumping the tanks before flight removes water from sumps.'],
+        callout:{type:'key',text:'<b>Minimum Fuel in the Air:</b> If the crew declares MINIMUM FUEL, ATC must treat this as a request for priority handling. The crew is indicating they cannot accept any significant delay. It is NOT a Mayday — but if fuel reaches the final reserve level, MAYDAY FUEL must be declared.'},
+        audio:'Practical fuel loading involves balancing payload, range, and cost. On a takeoff mass limited flight, every extra kilogram of fuel directly reduces payload by one kilogram. Airlines use a Cost Index parameter in the Flight Management System to balance fuel cost against time cost when selecting cruise speed and altitude. Fuel temperature is also monitored on long cold-weather routes — if fuel approaches the freeze point of minus 47 degrees Celsius for Jet A1, the crew must take immediate action.'
+      },
+      {
+        type:'quiz',
+        q:'A jet aircraft is planned to its destination with no alternate required (criteria met). Which fuel component replaces the alternate fuel in the minimum fuel calculation?',
+        opts:['Contingency fuel is doubled to compensate','No replacement — the total minimum fuel is simply less','Additional fuel replaces alternate fuel to provide equivalent protection','Final reserve fuel covers the alternate requirement'],
+        ans:1,
+        expl:'When no alternate is required because the criteria are met (2 separate runways, forecast VMC, precision approach available), the alternate fuel component is simply not required. The total minimum fuel is therefore: Trip + Contingency + Final Reserve only. It is genuinely less fuel — not replaced by something else.',
+        audio:'A jet aircraft meets the criteria for no alternate requirement. Two separate runways, forecast VMC one hour before and after ETA, and a precision approach are all available. Which fuel component replaces the alternate fuel in the minimum fuel calculation?'
+      }
+    ]
+  },
+  {
+    title:'Session 5 Summary', sub:'Fuel mass, density, CG effects and planning review', icon:'🎓',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Session 5 Core Concepts Review',
+        body:'You have completed all five modules of Mass and Balance Session 5, covering the complete treatment of fuel in the context of mass and balance calculations.',
+        table:true,
+        callout:{type:'ok',text:'<b>Operational Reminder:</b> Before every fuel order, confirm the SG from the fuel delivery note. Before every departure, verify that the CG will remain within limits throughout the planned fuel burn — not just at takeoff. Check the CG at takeoff, mid-cruise, and landing weight.'},
+        audio:'Congratulations on completing Mass and Balance Session 5. You have covered the complete fuel planning hierarchy from taxi fuel to block fuel, fuel types and specific gravity calculations, how fuel burn moves the CG throughout flight, fuel index corrections for the load sheet, and EASA minimum fuel requirements for IFR operations. Fuel is the most dynamic mass variable in aviation and demands careful attention on every flight.'
+      },
+      {
+        type:'quiz',
+        q:'Block fuel = 14,500 kg. Taxi fuel = 300 kg. Trip fuel = 10,200 kg. Contingency = 510 kg. Final reserve = 1,800 kg. What is the alternate fuel?',
+        opts:['1,690 kg','1,990 kg','2,100 kg','1,400 kg'],
+        ans:0,
+        expl:'Block fuel = Taxi + Trip + Contingency + Alternate + Final Reserve. 14,500 = 300 + 10,200 + 510 + Alternate + 1,800. 14,500 = 12,810 + Alternate. Alternate = 14,500 - 12,810 = 1,690 kg.',
+        audio:'Block fuel is 14,500 kilograms. Taxi fuel 300 kilograms, trip fuel 10,200 kilograms, contingency 510 kilograms, final reserve 1,800 kilograms. What is the alternate fuel?'
+      },
+      {
+        type:'quiz',
+        q:'Jet-A1 is uplifted at 35 degrees C. At this temperature SG = 0.772. The fuel truck meter shows 11,000 litres delivered. What is the fuel mass in kilograms?',
+        opts:['11,000 kg','8,492 kg','8,646 kg','8,910 kg'],
+        ans:1,
+        expl:'Mass = Volume x SG = 11,000 x 0.772 = 8,492 kg. At higher temperatures the SG is lower (0.772 vs the standard 0.785), giving fewer kilograms per litre. Using 0.785 would give 8,635 kg — overstating mass by 143 kg.',
+        audio:'Jet A1 is uplifted at 35 degrees Celsius. At this temperature the specific gravity is 0.772. The fuel truck meter shows 11,000 litres delivered. What is the fuel mass in kilograms?'
+      }
+    ]
+  }
+];
+;
+
+// ═══════════════════════════════════════════════════════ TTS
+var TTS = {
+  synth: window.speechSynthesis,
+  playing: false, paused: false,
+  rate: 0.65, vol: 0.9, voice: null,
+  speeds: [0.65, 0.75, 1.0, 1.25, 2.0], spIdx: 0,
+  MAX_WPM: 130,
+  SENTENCE_PAUSE_MS: 1200,
+  sentences: [], sIdx: 0,
+  pauseTimer: null,
+  totalMs: 0, elapsedMs: 0, startT: 0, timer: null,
+
+  init: function() {
+    var self = this;
+    function load() {
+      var vs = self.synth.getVoices().filter(function(v){ return v.lang.indexOf('en') === 0; });
+      if (!vs.length) vs = self.synth.getVoices();
+      var pref = vs.filter(function(v){ return v.lang === 'en-GB' || v.lang === 'en-US'; });
+      self.voice = pref.length ? pref[0] : (vs.length ? vs[0] : null);
+    }
+    if (this.synth.onvoiceschanged !== undefined) this.synth.onvoiceschanged = load;
+    load();
+  },
+
+  effectiveRate: function() {
+    var BASE_WPM = 160;
+    var maxRate  = this.MAX_WPM / BASE_WPM;
+    return Math.min(this.rate, maxRate);
+  },
+
+  splitSentences: function(text) {
+    var parts = [];
+    var current = '';
+    for (var i = 0; i < text.length; i++) {
+      current += text[i];
+      var isBoundary = '.!?'.indexOf(text[i]) !== -1;
+      var nextIsSpace = (i + 1 >= text.length) || text[i + 1] === ' ' || text[i + 1] === '\n';
+      if (isBoundary && nextIsSpace && current.trim().length > 3) {
+        parts.push(current.trim());
+        current = '';
+      }
+    }
+    if (current.trim().length > 0) parts.push(current.trim());
+    return parts.length > 0 ? parts : [text];
+  },
+
+  speak: function(text) {
+    if (!text) return;
+    this.stop();
+    this.sentences  = this.splitSentences(text);
+    this.sIdx       = 0;
+    var words       = text.split(/\s+/).length;
+    var wpm         = this.effectiveRate() * 160;
+    var speechMs    = (words / wpm) * 60000;
+    var pauseMs     = (this.sentences.length - 1) * this.SENTENCE_PAUSE_MS;
+    this.totalMs    = speechMs + pauseMs;
+    this.startT     = Date.now();
+    this.elapsedMs  = 0;
+    this.playing    = true;
+    this.paused     = false;
+    this.startTimer();
+    this.updateUI(true);
+    this._speakSentence();
+  },
+
+  _speakSentence: function() {
+    if (!this.playing || this.paused) return;
+    if (this.sIdx >= this.sentences.length) {
+      this.playing = false;
+      clearInterval(this.timer);
+      this.updateUI(false);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = '100%';
+      return;
+    }
+    var sentence = this.sentences[this.sIdx];
+    var u = new SpeechSynthesisUtterance(sentence);
+    u.rate   = this.effectiveRate();
+    u.volume = this.vol;
+    if (this.voice) u.voice = this.voice;
+    var self = this;
+    u.onend = function() {
+      if (!self.playing) return;
+      self.sIdx++;
+      if (self.sIdx < self.sentences.length) {
+        self.pauseTimer = setTimeout(function() {
+          self._speakSentence();
+        }, self.SENTENCE_PAUSE_MS);
+      } else {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+        var pb = document.getElementById('pbfill');
+        if (pb) pb.style.width = '100%';
+      }
+    };
+    u.onerror = function(e) {
+      if (e.error !== 'interrupted' && e.error !== 'canceled') {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+      }
+    };
+    this.synth.speak(u);
+  },
+
+  toggle: function() {
+    if (this.playing && !this.paused) {
+      this.synth.pause();
+      clearTimeout(this.pauseTimer);
+      this.paused    = true;
+      this.playing   = false;
+      this.elapsedMs += Date.now() - this.startT;
+      clearInterval(this.timer);
+      this.updateUI(false);
+    } else if (this.paused) {
+      this.synth.resume();
+      this.paused  = false;
+      this.playing = true;
+      this.startT  = Date.now();
+      this.startTimer();
+      this.updateUI(true);
+    } else {
+      var step = LMS.step();
+      if (step && step.audio) this.speak(step.audio);
+      else toast('No narration for this step', 'i');
+    }
+  },
+
+  stop: function() {
+    this.synth.cancel();
+    clearTimeout(this.pauseTimer);
+    clearInterval(this.timer);
+    this.playing   = false;
+    this.paused    = false;
+    this.sentences = [];
+    this.sIdx      = 0;
+    this.elapsedMs = 0;
+    this.updateUI(false);
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = '0%';
+    var pt = document.getElementById('pb-time');
+    if (pt) pt.textContent = '0:00 / 0:00';
+  },
+
+  seek: function(e) {
+    var t = document.querySelector('.pb-track');
+    if (!t) return;
+    var r = t.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    this.elapsedMs = p * this.totalMs;
+    this.startT    = Date.now();
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = (p * 100) + '%';
+  },
+
+  cycleSpeed: function() {
+    this.spIdx = (this.spIdx + 1) % this.speeds.length;
+    this.rate  = this.speeds[this.spIdx];
+    var btn = document.getElementById('spd');
+    if (btn) btn.textContent = this.rate + 'x';
+    if (this.playing || this.paused) { this.stop(); this.toggle(); }
+  },
+
+  startTimer: function() {
+    clearInterval(this.timer);
+    var self = this;
+    this.timer = setInterval(function() {
+      if (!self.playing) return;
+      var elapsed = self.elapsedMs + (Date.now() - self.startT);
+      var p = Math.min(100, (elapsed / self.totalMs) * 100);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = p + '%';
+      var pt = document.getElementById('pb-time');
+      if (pt) pt.textContent = fmt(elapsed / 1000) + ' / ' + fmt(self.totalMs / 1000);
+    }, 200);
+  },
+
+  updateUI: function(on) {
+    var btn  = document.getElementById('audio-btn');
+    var wave = document.getElementById('wave');
+    var lbl  = document.getElementById('ablbl');
+    var pp   = document.getElementById('pplay');
+    if (on) {
+      if (btn)  btn.classList.add('playing');
+      if (wave) wave.classList.add('on');
+      if (lbl)  lbl.textContent = '\u23f8 Pause';
+      if (pp)   pp.textContent  = '\u23f8';
+    } else {
+      if (btn)  btn.classList.remove('playing');
+      if (wave) wave.classList.remove('on');
+      if (lbl)  lbl.textContent = this.paused ? '\u25b6 Resume' : '\u25b6 Narrate';
+      if (pp)   pp.textContent  = '\u25b6';
+    }
+  }
+};
+
+function fmt(s) { var m = Math.floor(s/60); return m + ':' + String(Math.floor(s%60)).padStart(2,'0'); }
+
+// ═══════════════════════════════════════════════════════ STATE
+var S = { m:0, s:0, quizAns:{}, done:{}, cgVal:50 };
+
+function totalSteps() { var t=0; DATA.forEach(function(d){ t+=d.steps.length; }); return t; }
+function doneCount()  { return Object.keys(S.done).length; }
+function globalIdx()  { var i=0; for(var j=0;j<S.m;j++) i+=DATA[j].steps.length; return i+S.s; }
+function totalQuiz()  { var t=0; DATA.forEach(function(d){ d.steps.forEach(function(s){ if(s.type==='quiz')t++; }); }); return t; }
+function quizIdx()    { var t=0; for(var m=0;m<=S.m;m++){ var ms=(m===S.m)?S.s:DATA[m].steps.length-1; for(var si=0;si<=ms;si++) if(DATA[m].steps[si].type==='quiz') t++; } return t; }
+
+// ═══════════════════════════════════════════════════════ CANVAS
+var CX = null;
+
+function initCanvas() { CX = document.getElementById('cnv').getContext('2d'); }
+
+function bg() {
+  var g = CX.createLinearGradient(0,0,760,260);
+  g.addColorStop(0,'#06101C'); g.addColorStop(1,'#0C1E30');
+  CX.fillStyle = g; CX.fillRect(0,0,760,260);
+  CX.strokeStyle = 'rgba(30,127,255,0.05)'; CX.lineWidth = 1;
+  for(var x=0;x<760;x+=38){ CX.beginPath(); CX.moveTo(x,0); CX.lineTo(x,260); CX.stroke(); }
+  for(var y=0;y<260;y+=38){ CX.beginPath(); CX.moveTo(0,y); CX.lineTo(760,y); CX.stroke(); }
+}
+
+function aircraft(x,y,pitch,col) {
+  CX.save(); CX.translate(x,y); CX.rotate(pitch||0);
+  var c = col||'#B8CCE0';
+  CX.fillStyle = c;
+  CX.beginPath(); CX.ellipse(0,0,82,14,0,0,Math.PI*2); CX.fill();
+  CX.beginPath(); CX.moveTo(82,0); CX.quadraticCurveTo(110,0,106,7); CX.lineTo(82,7); CX.fill();
+  CX.fillStyle = '#94B8D4';
+  CX.beginPath(); CX.moveTo(-8,-5); CX.lineTo(-26,-52); CX.lineTo(-18,-52); CX.lineTo(18,-5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-8,5); CX.lineTo(-26,52); CX.lineTo(-18,52); CX.lineTo(18,5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-72,-4); CX.lineTo(-63,-30); CX.lineTo(-50,-4); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,-3); CX.lineTo(-88,-20); CX.lineTo(-82,-20); CX.lineTo(-66,-3); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,3); CX.lineTo(-88,20); CX.lineTo(-82,20); CX.lineTo(-66,3); CX.closePath(); CX.fill();
+  CX.restore();
+}
+
+function arrow(x1,y1,x2,y2,col,lbl,lx,ly) {
+  CX.strokeStyle=col; CX.lineWidth=2.5; CX.fillStyle=col;
+  CX.beginPath(); CX.moveTo(x1,y1); CX.lineTo(x2,y2); CX.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);
+  CX.beginPath(); CX.moveTo(x2,y2);
+  CX.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));
+  CX.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));
+  CX.closePath(); CX.fill();
+  if(lbl){ CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(lbl,lx||x1,ly||y1); }
+}
+
+function drawScene() {
+  bg();
+  var m = S.m, s = S.s;
+  if (m === 0) {
+    aircraft(280,130,0);
+    CX.fillStyle='#162640'; CX.beginPath(); if(CX.roundRect) CX.roundRect(490,55,200,160,10); else CX.rect(490,55,200,160); CX.fill();
+    CX.strokeStyle='rgba(30,127,255,0.3)'; CX.lineWidth=1; CX.stroke();
+    CX.fillStyle='#F5C842'; CX.font='bold 11px Syne,sans-serif'; CX.fillText('MASS & BALANCE DOC',500,78);
+    CX.fillStyle='rgba(255,255,255,0.55)'; CX.font='10px Space Grotesk,sans-serif';
+    ['Operator Prepared','Commander Signed','Legal to Depart','Calculations Done'].forEach(function(t,i){ CX.fillText('✓ '+t,503,100+i*20); });
+    CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('APPROVED FOR DISPATCH',495,192);
+  } else if (m === 1) {
+    if (s === 2) {
+      // Interactive CG
+      var cgX = 210 + (S.cgVal / 100) * 220;
+      aircraft(320,120,(S.cgVal-50)*0.002);
+      CX.fillStyle='rgba(0,214,143,0.1)'; CX.fillRect(230,155,220,22);
+      CX.strokeStyle='#00D68F'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(230,155); CX.lineTo(450,155); CX.stroke();
+      CX.fillStyle='#00D68F'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('< Safe CG Envelope >',268,168);
+      var inSafe = cgX>=230 && cgX<=450;
+      CX.fillStyle = inSafe ? '#F5C842' : '#FF3D3D';
+      CX.beginPath(); CX.arc(cgX,122,10,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',cgX-7,126);
+      arrow(cgX,136,cgX,200,'#FF3D3D','W',cgX+4,172);
+      CX.fillStyle = inSafe ? '#00D68F' : '#FF7070';
+      CX.font='bold 12px Space Grotesk,sans-serif';
+      CX.fillText(cgX<230?'FORWARD LIMIT EXCEEDED':cgX>450?'AFT LIMIT EXCEEDED':'CG WITHIN SAFE ENVELOPE',40,44);
+    } else {
+      aircraft(320,110,0);
+      CX.strokeStyle='#2A4060'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(40,220); CX.lineTo(700,220); CX.stroke();
+      arrow(320,128,320,215,'#FF3D3D','Weight = m x g',328,178);
+      CX.fillStyle='#5AABFF'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('Mass (kg) = constant everywhere',400,100);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Weight (N) = m x g (varies with gravity)',400,118);
+      CX.fillStyle='#F5C842'; CX.beginPath(); CX.arc(320,110,9,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',313,114);
+    }
+  } else if (m === 2) {
+    CX.fillStyle='#182838'; CX.fillRect(0,210,760,50);
+    CX.strokeStyle='#FFAA00'; CX.lineWidth=2; CX.setLineDash([25,18]);
+    CX.beginPath(); CX.moveTo(0,235); CX.lineTo(760,235); CX.stroke(); CX.setLineDash([]);
+    if (s === 0) {
+      aircraft(100,185,0.05);
+      arrow(120,198,640,148,'#FF3D3D','Increased Takeoff Distance',200,168);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(28,28,220,26);
+      CX.strokeStyle='rgba(255,61,61,0.25)'; CX.lineWidth=1; CX.strokeRect(28,28,220,26);
+      CX.fillStyle='#FF7070'; CX.font='bold 12px Space Grotesk,sans-serif'; CX.fillText('MTOM EXCEEDED',36,46);
+    } else {
+      aircraft(320,148,0);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(40,56,145,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Stall Speed (Vs) RISES',44,69);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(550,56,166,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Max Speed (Mmo) FALLS',554,69);
+      CX.fillStyle='rgba(0,214,143,0.12)'; CX.fillRect(190,50,360,28);
+      CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('< SAFE SPEED ENVELOPE NARROWS >',198,68);
+    }
+  } else if (m === 3) {
+    aircraft(310,132,-0.07);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(200,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',193,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far FORWARD',110,104);
+    arrow(450,116,450,174,'#5AABFF','Tail Down Force',458,148);
+    CX.fillStyle='#5AABFF'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('= Extra DRAG = More Fuel',456,190);
+    CX.strokeStyle='rgba(255,61,61,0.6)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(248,75); CX.lineTo(248,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('FWD LIMIT',228,70);
+  } else if (m === 4) {
+    aircraft(310,116,0.13);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(385,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',378,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far AFT',390,108);
+    CX.strokeStyle='#FF3D3D'; CX.lineWidth=2;
+    for(var r=18;r<=44;r+=9){ CX.beginPath(); CX.arc(90,155,r,-0.3,0.85*Math.PI); CX.stroke(); }
+    CX.fillStyle='#FF3D3D'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('FLAT SPIN RISK',42,215);
+    CX.fillStyle='#FF8080'; CX.font='9px Space Grotesk,sans-serif'; CX.fillText('Recovery may be IMPOSSIBLE',38,228);
+    CX.strokeStyle='rgba(255,61,61,0.55)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(378,75); CX.lineTo(378,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('AFT LIMIT',368,70);
+  } else {
+    aircraft(310,116,0);
+    CX.fillStyle='#00D68F'; CX.font='bold 13px Syne,sans-serif'; CX.fillText('Session 5 - Mass and Balance with Fuel',162,46);
+    var rows=[['FUEL TYPES','Jet-A1 SG=0.785, Avgas SG=0.720, temp affects SG','#5AABFF'],['UNUSABLE','In DOW already - never enter on load sheet','#FFD060'],['BURN EFFECT','Burn aft tank = CG moves forward','#00FFB0'],['BLOCK FUEL','Taxi+Trip+Cont+Alt+FinalRes = Block Fuel','#FFB347'],['INDEX','DOI+Payload Idx+Fuel Idx=Loaded Index','#FF8080']];
+    rows.forEach(function(row,i){
+      CX.fillStyle='rgba(22,40,64,0.85)'; CX.fillRect(44,160+i*26,660,22);
+      CX.fillStyle=row[2]; CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(row[0],52,175+i*26);
+      CX.fillStyle='rgba(255,255,255,0.62)'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText(row[1],168,175+i*26);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════ RENDER
+function renderBody() {
+  var d = DATA[S.m], step = d.steps[S.s];
+  var el = document.getElementById('body');
+
+  if (step.type === 'lesson') {
+    var h = '<div class="cc">';
+    h += '<h3>' + step.heading + '</h3>';
+    h += '<p>' + step.body + '</p>';
+    if (step.points) {
+      h += '<ul>';
+      step.points.forEach(function(p){ h += '<li>' + p + '</li>'; });
+      h += '</ul>';
+    }
+    if (step.table) {
+      h += '<table><tr><th>Topic</th><th>Key Rule or Formula</th></tr>';
+      h += '<tr><td><b>Fuel Hierarchy</b></td><td>Block Fuel = Taxi + Trip + Contingency + Alternate + Final Reserve</td></tr>';
+      h += '<tr><td><b>Fuel Conversion</b></td><td>Mass = Litres x SG. Jet-A1 SG = 0.785 (temp dependent). Always use actual SG.</td></tr>';
+      h += '<tr><td><b>Unusable Fuel</b></td><td>In DOW already. Never add to load sheet fuel entry — would double-count.</td></tr>';
+      h += '<tr><td><b>Fuel and CG</b></td><td>Burning aft tank moves CG forward. Burning forward tank moves CG aft.</td></tr>';
+      h += '<tr><td><b>Loaded Index</b></td><td>DOI + Payload Index + Fuel Index Correction = Stabiliser Trim Setting</td></tr>';
+      h += '<tr><td><b>Final Reserve</b></td><td>30 min jets, 45 min props. Cannot be planned for use. Mayday Fuel if reached.</td></tr>';
+      h += '</table>';
+    }
+    if (step.callout) {
+      var cls = step.callout.type === 'warn' ? 'cal warn' : step.callout.type === 'ok' ? 'cal ok' : 'cal';
+      h += '<div class="' + cls + '">' + step.callout.text + '</div>';
+    }
+    h += '</div>';
+    el.innerHTML = h;
+  } else if (step.type === 'interactive') {
+    var h2 = '<div class="cc">';
+    h2 += '<h3>' + step.heading + '</h3>';
+    h2 += '<p>' + step.body + '</p>';
+    h2 += '</div>';
+    h2 += '<div class="ic">';
+    h2 += '<div class="ic-lbl">Move Cargo Load (Forward left, Aft right):</div>';
+    h2 += '<input type="range" class="ic-range" id="cgr" min="0" max="100" value="' + S.cgVal + '" oninput="moveCG(this.value)">';
+    h2 += '<div class="ic-val" id="cgv">CG Position: Centre (50%) - Within Envelope</div>';
+    h2 += '</div>';
+    el.innerHTML = h2;
+  } else if (step.type === 'quiz') {
+    var key = S.m + '-' + S.s;
+    var prev = S.quizAns[key];
+    var qi = quizIdx();
+    var h3 = '<div class="qc">';
+    h3 += '<div class="ql">Knowledge Check</div>';
+    h3 += '<div class="qn">Question ' + qi + ' of ' + totalQuiz() + '</div>';
+    h3 += '<div class="qq">' + step.q + '</div>';
+    h3 += '<div class="opts">';
+    step.opts.forEach(function(opt, i) {
+      var cls = '';
+      if (prev !== undefined) {
+        if (i === step.ans) cls = ' correct';
+        else if (i === prev && i !== step.ans) cls = ' wrong';
+      }
+      var dis = prev !== undefined ? 'disabled' : '';
+      h3 += '<button class="opt' + cls + '" ' + dis + ' onclick="answer(' + i + ')">';
+      h3 += '<span class="ol">' + ['A','B','C','D'][i] + '</span>';
+      h3 += '<span class="ot">' + opt + '</span></button>';
+    });
+    h3 += '</div>';
+    if (prev !== undefined) {
+      var ok = (prev === step.ans);
+      h3 += '<div class="qfb ' + (ok ? 'ok' : 'bad') + ' show">' + (ok ? '✅ Correct! ' : '❌ Incorrect. ') + step.expl + '</div>';
+    }
+    h3 += '</div>';
+    el.innerHTML = h3;
+  }
+}
+
+function renderSidebar() {
+  var html = '';
+  DATA.forEach(function(d, mi) {
+    var isActive = mi === S.m;
+    var allDone = d.steps.every(function(s,si){ return S.done[mi+'-'+si]; });
+    var cls = isActive ? 'active' : allDone ? 'done' : '';
+    html += '<button class="mb ' + cls + '" onclick="LMS.jumpMod(' + mi + ')">';
+    html += '<span class="mi">' + d.icon + '</span>';
+    html += '<span class="ml">' + d.title + '</span>';
+    html += '<span class="mc">' + (allDone ? '✅' : isActive ? '▶' : '○') + '</span>';
+    html += '</button>';
+    html += '<div class="sub-steps ' + (isActive ? 'open' : '') + '">';
+    d.steps.forEach(function(step, si) {
+      var isCur = isActive && si === S.s;
+      var isDone = S.done[mi+'-'+si];
+      var sc = isCur ? 'cur' : isDone ? 'done2' : '';
+      var ico = step.type === 'quiz' ? '✏️' : step.type === 'interactive' ? '🎛' : '📖';
+      var lbl = step.type === 'quiz' ? 'Quiz' : step.type === 'interactive' ? 'Interactive' : (step.heading || 'Lesson');
+      html += '<div class="ss ' + sc + '" onclick="LMS.jumpStep(' + mi + ',' + si + ')">';
+      html += '<div class="sd"></div><span>' + ico + ' ' + lbl.substring(0,28) + '</span></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('mlist').innerHTML = html;
+}
+
+function renderHeader() {
+  var d = DATA[S.m];
+  document.getElementById('btag').textContent = 'Module ' + (S.m+1) + ' of ' + DATA.length;
+  document.getElementById('btitle').textContent = d.title;
+  document.getElementById('bsub').textContent = d.sub;
+  document.getElementById('bmeta').textContent = d.steps.length + ' steps';
+  document.getElementById('spill').textContent = 'Step ' + (S.s+1) + '/' + d.steps.length;
+  document.getElementById('navinfo').textContent = 'Step ' + (globalIdx()+1) + ' of ' + totalSteps() + '  |  Module ' + (S.m+1) + '/' + DATA.length;
+  document.getElementById('bprev').disabled = (S.m === 0 && S.s === 0);
+  var isLast = S.m === DATA.length-1 && S.s === DATA[S.m].steps.length-1;
+  document.getElementById('bnext').textContent = isLast ? 'Finish Course' : 'Next →';
+  var pct = Math.round((doneCount() / totalSteps()) * 100);
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('pct').textContent = pct + '%';
+}
+
+function renderOverlay() {
+  var d = DATA[S.m];
+  document.getElementById('ovnum').textContent = 'MODULE ' + (S.m+1) + ' OF ' + DATA.length;
+  document.getElementById('ovtitle').textContent = d.title;
+  document.getElementById('ovsub').textContent = d.sub;
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function moveCG(val) {
+  S.cgVal = parseInt(val);
+  var lbl = document.getElementById('cgv');
+  if (!lbl) return;
+  var p = S.cgVal;
+  var msg = p < 30 ? 'FORWARD LIMIT EXCEEDED - Dangerous!' : p > 70 ? 'AFT LIMIT EXCEEDED - Dangerous!' : 'CG Position: ' + (p<45?'Forward-Centre':p>55?'Aft-Centre':'Centre') + ' (' + p + '%) - Within Envelope';
+  lbl.textContent = msg;
+  lbl.style.color = (p<30||p>70) ? '#FF7070' : '#00FFB0';
+  drawScene();
+}
+
+function answer(idx) {
+  var key = S.m + '-' + S.s;
+  if (S.quizAns[key] !== undefined) return;
+  S.quizAns[key] = idx;
+  renderBody();
+}
+
+function showFinalScore() {
+  TTS.stop();
+  var correct=0, total=0, details=[];
+  DATA.forEach(function(d,mi){
+    d.steps.forEach(function(step,si){
+      if(step.type!=='quiz') return;
+      total++;
+      var ans = S.quizAns[mi+'-'+si];
+      var ok = ans === step.ans;
+      if(ok) correct++;
+      details.push({q:step.q, ok:ok});
+    });
+  });
+  var pct = total>0 ? Math.round((correct/total)*100) : 0;
+  var pass = pct >= 75;
+  var grade = pct>=90?'A+':pct>=80?'A':pct>=70?'B':pct>=60?'C':'F';
+  var col = pass ? '#00D68F' : '#FF3D3D';
+
+  var h = '<div class="scard">';
+  h += '<div class="sring" style="border-color:' + col + ';color:' + col + '">' + pct + '%</div>';
+  h += '<div class="sgrd" style="color:' + col + '">' + (pass?'✅ PASS':'❌ FAIL') + ' — Grade ' + grade + '</div>';
+  h += '<p class="smsg">' + correct + ' of ' + total + ' questions correct. ' + (pass?'Excellent work — you have demonstrated competency in Aircraft Mass and Balance fundamentals.':'Pass mark is 75%. Review the modules and retake the course to improve your score.') + '</p>';
+  h += '<div style="display:flex;gap:10px;justify-content:center"><button class="bn bn2" onclick="LMS.restart()">Restart Course</button></div></div>';
+  h += '<div class="rgrid">';
+  details.forEach(function(d){
+    h += '<div class="ritem"><div class="rq">' + d.q + '</div>';
+    h += '<span class="tg ' + (d.ok?'tg-g':'tg-r') + '">' + (d.ok?'Correct':'Incorrect') + '</span></div>';
+  });
+  h += '</div>';
+  document.getElementById('body').innerHTML = h;
+  document.getElementById('bnext').disabled = true;
+
+  if (pass) {
+    var cert = document.getElementById('cert');
+    cert.style.display = 'block';
+    document.getElementById('cdt').textContent = 'Completed: ' + new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  }
+}
+
+function toast(msg, icon) {
+  var el = document.getElementById('toast');
+  el.innerHTML = '<span>' + (icon||'ℹ️') + '</span><span>' + msg + '</span>';
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+
+// ═══════════════════════════════════════════════════════ LMS CONTROLLER
+var LMS = {
+  step: function() { return DATA[S.m].steps[S.s]; },
+
+  load: function(showOverlay) {
+    TTS.stop();
+    S.done[S.m+'-'+S.s] = true;
+    renderHeader();
+    renderSidebar();
+    drawScene();
+    if (showOverlay) {
+      renderOverlay();
+    } else {
+      document.getElementById('overlay').classList.add('hidden');
+      renderBody();
+      // Auto-narrate after short delay
+      setTimeout(function(){
+        var step = LMS.step();
+        if (step && step.audio) TTS.speak(step.audio);
+      }, 400);
+    }
+  },
+
+  start: function() {
+    document.getElementById('overlay').classList.add('hidden');
+    renderBody();
+    setTimeout(function(){
+      var step = LMS.step();
+      if (step && step.audio) TTS.speak(step.audio);
+    }, 300);
+  },
+
+  next: function() {
+    var d = DATA[S.m];
+    if (S.s < d.steps.length - 1) {
+      S.s++;
+      this.load(false);
+    } else if (S.m < DATA.length - 1) {
+      S.m++; S.s = 0;
+      this.load(true);
+    } else {
+      showFinalScore();
+    }
+  },
+
+  prev: function() {
+    if (S.s > 0) { S.s--; this.load(false); }
+    else if (S.m > 0) { S.m--; S.s = DATA[S.m].steps.length-1; this.load(false); }
+  },
+
+  jumpMod: function(mi) { S.m=mi; S.s=0; this.load(true); },
+  jumpStep: function(mi,si) { S.m=mi; S.s=si; this.load(false); },
+
+  restart: function() {
+    S.m=0; S.s=0; S.quizAns={}; S.done={}; S.cgVal=50;
+    document.getElementById('cert').style.display='none';
+    document.getElementById('bnext').disabled=false;
+    this.load(true);
+  }
+};
+
+// ═══════════════════════════════════════════════════════ INIT
+window.addEventListener('DOMContentLoaded', function() {
+  initCanvas();
+  TTS.init();
+  LMS.load(true);
+});
+
+// ═══════════════════════════════════════════════════════ FLASHCARD ENGINE
+var FC = (function() {
+  var cards = [];
+  var idx = 0;
+  var flipped = false;
+  var marks = { easy:0, skip:0, hard:0 };
+  var filterMod = -1; // -1 = all
+
+  // Build cards from all quiz steps in DATA
+  function buildCards(modFilter) {
+    cards = [];
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(step) {
+        if (step.type !== 'quiz') return;
+        cards.push({
+          q:    step.q,
+          a:    step.opts[step.ans],
+          expl: step.expl,
+          mod:  mi,
+          modTitle: d.title,
+          icon: d.icon
+        });
+      });
+    });
+  }
+
+  function render() {
+    var card = cards[idx];
+    if (!card) {
+      var qEl = document.getElementById('fc-qtext');
+      if (qEl) qEl.textContent = 'No cards for this selection.';
+      return;
+    }
+    var pct = cards.length > 0 ? Math.round(((idx+1)/cards.length)*100) : 0;
+
+    var qEl   = document.getElementById('fc-qtext');
+    var aEl   = document.getElementById('fc-atext');
+    var exEl  = document.getElementById('fc-expl');
+    var modEl = document.getElementById('fc-modtag');
+    var ctrEl = document.getElementById('fc-ctr');
+    var pf1   = document.getElementById('fc-pfill');
+    var pf2   = document.getElementById('fc-pfill2');
+
+    if (qEl)   qEl.textContent   = card.q;
+    if (aEl)   aEl.textContent   = card.a;
+    if (exEl)  exEl.textContent  = card.expl;
+    if (modEl) modEl.textContent = card.icon + ' Module ' + (card.mod+1) + ' — ' + card.modTitle;
+    if (ctrEl) ctrEl.textContent = (idx+1) + ' / ' + cards.length;
+    if (pf1)   pf1.style.width   = pct + '%';
+    if (pf2)   pf2.style.width   = pct + '%';
+
+    // Reset reveal state
+    var wrap = document.getElementById('fc-card');
+    var rb   = document.getElementById('fc-reveal-btn');
+    var bb   = document.getElementById('fc-back-btn');
+    if (wrap) wrap.classList.remove('revealed');
+    if (rb)   rb.style.display = '';
+    if (bb)   bb.style.display = 'none';
+    flipped = false;
+  }
+
+  function updateStats() {
+    var eEl = document.getElementById('fc-easy');
+    var sEl = document.getElementById('fc-skip');
+    var hEl = document.getElementById('fc-hard');
+    if (eEl) eEl.textContent = marks.easy;
+    if (sEl) sEl.textContent = marks.skip;
+    if (hEl) hEl.textContent = marks.hard;
+  }
+
+  function renderFilters() {
+    var el = document.getElementById('fc-filters');
+    if (!el) return;
+    var html = '<button class="fc-chip' + (filterMod < 0 ? ' sel' : '') + '" onclick="FC.filter(-1)">All (' + getTotalCards(-1) + ')</button>';
+    DATA.forEach(function(d, mi) {
+      var cnt = getTotalCards(mi);
+      if (cnt === 0) return;
+      html += '<button class="fc-chip' + (filterMod === mi ? ' sel' : '') + '" onclick="FC.filter(' + mi + ')">' + d.icon + ' Module ' + (mi+1) + ' (' + cnt + ')</button>';
+    });
+    el.innerHTML = html;
+  }
+
+  function getTotalCards(modFilter) {
+    var t = 0;
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(s){ if(s.type==='quiz') t++; });
+    });
+    return t;
+  }
+
+  return {
+    open: function() {
+      // Hide main lesson content, show flashcard panel
+      document.getElementById('band').style.display   = 'none';
+      document.getElementById('cv-wrap').style.display = 'none';
+      document.getElementById('cs').style.display      = 'none';
+      document.getElementById('fnav').style.display    = 'none';
+      document.getElementById('cert').style.display    = 'none';
+      document.getElementById('fc-panel').classList.add('open');
+      // Scroll fc-panel to top immediately
+      var fp = document.getElementById('fc-panel');
+      if (fp) fp.scrollTop = 0;
+      window.scrollTo(0, 0);
+      // Mark sidebar button active
+      document.getElementById('fc-sb-btn').classList.add('active');
+
+      marks = { easy:0, skip:0, hard:0 };
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      renderFilters();
+      render();
+      updateStats();
+
+      // Keyboard handler
+      document.removeEventListener('keydown', FC._keyHandler);
+      document.addEventListener('keydown', FC._keyHandler);
+    },
+
+    close: function() {
+      document.getElementById('band').style.display   = '';
+      document.getElementById('cv-wrap').style.display = '';
+      document.getElementById('cs').style.display      = '';
+      document.getElementById('fnav').style.display    = '';
+      document.getElementById('fc-panel').classList.remove('open');
+      document.getElementById('fc-sb-btn').classList.remove('active');
+      document.removeEventListener('keydown', FC._keyHandler);
+    },
+
+    filter: function(modFilter) {
+      filterMod = modFilter;
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      marks = { easy:0, skip:0, hard:0 };
+      renderFilters();
+      render();
+      updateStats();
+    },
+
+    flip: function() {
+      flipped = !flipped;
+      var wrap = document.getElementById('fc-card');
+      var rb   = document.getElementById('fc-reveal-btn');
+      var bb   = document.getElementById('fc-back-btn');
+      if (wrap) wrap.classList.toggle('revealed', flipped);
+      if (rb)   rb.style.display = flipped ? 'none' : '';
+      if (bb)   bb.style.display = flipped ? '' : 'none';
+    },
+
+    next: function() {
+      if (idx < cards.length - 1) { idx++; render(); }
+      else { toast('End of deck! Great work 🎉', '✅'); }
+    },
+
+    prev: function() {
+      if (idx > 0) { idx--; render(); }
+    },
+
+    rate: function(type) {
+      marks[type]++;
+      updateStats();
+      this.next();
+    },
+
+    _keyHandler: function(e) {
+      var panel = document.getElementById('fc-panel');
+      if (!panel || !panel.classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === 'l') FC.next();
+      else if (e.key === 'ArrowLeft' || e.key === 'j') FC.prev();
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); FC.flip(); }
+      else if (e.key === '1') FC.rate('easy');
+      else if (e.key === '2') FC.rate('skip');
+      else if (e.key === '3') FC.rate('hard');
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

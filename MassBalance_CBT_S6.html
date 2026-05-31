@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aircraft Mass & Balance — Session 6 CBT</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#07111C;--ink2:#0E1D2C;--ink3:#16293C;
+  --sky:#1E7FFF;--sky2:#5AABFF;--sky3:#C0DCFF;
+  --green:#00D68F;--amber:#FFAA00;--red:#FF3D3D;--gold:#F5C842;
+  --border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);
+  --fh:"Syne",sans-serif;--fb:"Nunito",sans-serif;--fm:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--fb);background:var(--ink);color:rgba(255,255,255,0.88);min-height:100vh}
+button{font-family:var(--fb);cursor:pointer;border:none;outline:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--ink2)}::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:2px}
+
+/* HEADER */
+#hdr{height:58px;background:var(--ink2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.hdr-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.hdr-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--sky),#7B4DFF);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hdr-title{font-family:var(--fh);font-size:1rem;font-weight:800;line-height:1}
+.hdr-sub{font-size:0.6rem;color:rgba(255,255,255,0.72);letter-spacing:0.1em;text-transform:uppercase}
+.hdr-prog{flex:1;max-width:340px;margin:0 20px}
+.hdr-prog-lbl{font-size:0.68rem;color:rgba(255,255,255,0.72);margin-bottom:4px;display:flex;justify-content:space-between}
+.prog-bg{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .5s ease;width:0%}
+#audio-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(30,127,255,0.12);border:1px solid rgba(30,127,255,0.25);border-radius:8px;color:var(--sky2);font-size:0.78rem;font-weight:600;transition:all .2s}
+#audio-btn:hover{background:rgba(30,127,255,0.2)}
+#audio-btn.playing{background:rgba(30,127,255,0.22);border-color:var(--sky);box-shadow:0 0 10px rgba(30,127,255,0.25)}
+.wave{display:flex;gap:2px;align-items:center;height:12px}
+.wave span{width:2px;border-radius:1px;background:var(--sky2);height:3px}
+.wave.on span{animation:wv .7s ease-in-out infinite}
+.wave.on span:nth-child(2){animation-delay:.15s}.wave.on span:nth-child(3){animation-delay:.3s}.wave.on span:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:3px}50%{height:12px}}
+
+/* LAYOUT */
+#layout{display:grid;grid-template-columns:252px 1fr;min-height:calc(100vh - 58px)}
+
+/* SIDEBAR */
+#sb{background:var(--ink2);border-right:1px solid var(--border);padding:16px 10px;overflow-y:auto;height:calc(100vh - 58px);position:sticky;top:58px}
+.sb-lbl{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.65);font-weight:700;padding:0 8px 8px}
+.mb{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;background:none;color:rgba(255,255,255,0.8);font-size:0.85rem;font-weight:500;text-align:left;transition:all .15s;margin-bottom:2px;border:1px solid transparent}
+.mb:hover{background:var(--card);color:rgba(255,255,255,0.85)}
+.mb.active{background:rgba(30,127,255,0.1);border-color:rgba(30,127,255,0.22);color:var(--sky2);font-weight:600}
+.mb.done{color:var(--green)}
+.mi{font-size:.95rem;width:20px;text-align:center;flex-shrink:0}
+.ml{flex:1;line-height:1.25}
+.mc{font-size:.75rem;flex-shrink:0}
+.sub-steps{padding:4px 6px 4px 36px;display:none}
+.sub-steps.open{display:block}
+.ss{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:0.75rem;color:rgba(255,255,255,0.65);cursor:pointer;transition:color .15s}
+.ss:hover{color:rgba(255,255,255,0.7)}
+.ss.cur{color:var(--sky2)}
+.ss.done2{color:var(--green)}
+.sd{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.18);flex-shrink:0}
+.ss.cur .sd{background:var(--sky);box-shadow:0 0 5px var(--sky)}
+.ss.done2 .sd{background:var(--green)}
+
+/* MAIN */
+#main{display:flex;flex-direction:column}
+
+/* LESSON BAND */
+#band{background:#0D2140;border-left:5px solid var(--sky);border-bottom:2px solid rgba(30,127,255,0.35);padding:20px 32px;display:flex;align-items:center;justify-content:space-between}
+.band-tag{display:inline-flex;align-items:center;background:rgba(30,127,255,0.28);border:1.5px solid var(--sky);border-radius:999px;padding:4px 14px;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#FFFFFF;margin-bottom:10px}
+.band-title{font-family:var(--fh);font-size:1.55rem;font-weight:800;margin-bottom:6px;color:#FFFFFF;letter-spacing:-0.01em}
+.band-sub{font-size:0.94rem;color:#C8E0FF;font-weight:500;line-height:1.5}
+.band-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.band-meta{font-size:0.8rem;color:#A0BEDE;display:flex;align-items:center;gap:12px}
+.step-pill{font-family:var(--fm);font-size:0.78rem;background:rgba(30,127,255,0.2);border:1px solid rgba(30,127,255,0.4);border-radius:999px;padding:4px 12px;color:#FFFFFF}
+
+/* CANVAS */
+#cv-wrap{padding:24px 32px 0}
+#cw{background:var(--ink2);border:1px solid var(--border);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+canvas{display:block;width:100%;height:auto}
+/* Chapter overlay */
+#overlay{position:absolute;inset:0;background:rgba(7,17,28,0.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;transition:opacity .4s}
+#overlay.hidden{opacity:0;pointer-events:none}
+.ov-num{font-family:var(--fm);font-size:0.68rem;color:var(--sky2);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.ov-title{font-family:var(--fh);font-size:1.8rem;font-weight:800;margin-bottom:6px}
+.ov-sub{font-size:0.92rem;color:rgba(255,255,255,0.82);margin-bottom:22px}
+.ov-btn{padding:12px 28px;background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;border:none;border-radius:12px;font-size:0.95rem;font-weight:800;font-family:var(--fh);cursor:pointer;box-shadow:0 5px 20px rgba(30,127,255,0.4);transition:all .2s}
+.ov-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,0.5)}
+/* Playbar */
+#pb{background:var(--ink3);border-top:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:12px}
+#pplay{width:36px;height:36px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem;flex-shrink:0;box-shadow:0 3px 12px rgba(30,127,255,0.35);transition:all .18s}
+#pplay:hover{transform:scale(1.08)}
+.pb-track{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;cursor:pointer;overflow:hidden}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .2s linear;width:0%}
+#pb-time{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.68);min-width:65px;text-align:right}
+#spd{padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.75);cursor:pointer;transition:all .15s}
+#spd:hover{border-color:var(--sky);color:var(--sky2)}
+
+/* CONTENT */
+#cs{padding:22px 32px;flex:1}
+.cc{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+@keyframes fs{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cc h3{font-family:var(--fh);font-size:1.2rem;font-weight:800;color:#7DD3FF;margin-bottom:12px}
+.cc p{font-size:.94rem;line-height:1.8;color:rgba(255,255,255,0.92);margin-bottom:10px}
+.cc ul{padding-left:18px;margin-bottom:10px}
+.cc li{font-size:.92rem;line-height:1.75;color:rgba(255,255,255,0.90);margin-bottom:6px}
+.cc b{color:#FFFFFF;font-weight:700}
+.cc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
+.cc th{background:rgba(30,127,255,0.18);padding:9px 12px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.85);border-bottom:1px solid var(--border)}
+.cc td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.90)}
+.cal{border-left:4px solid var(--sky);background:rgba(30,127,255,0.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:14px 0;font-size:.92rem;color:rgba(255,255,255,0.95);line-height:1.7}
+.cal.warn{border-left-color:var(--red);background:rgba(255,61,61,0.07)}
+.cal.ok{border-left-color:var(--green);background:rgba(0,214,143,0.07)}
+.ic{background:var(--ink2);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-top:14px}
+.ic-lbl{font-size:.84rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:8px}
+.ic-range{width:100%;height:5px;accent-color:var(--sky);cursor:pointer}
+.ic-val{font-family:var(--fm);font-size:.72rem;color:var(--sky2);margin-top:5px}
+
+/* QUIZ */
+.qc{background:linear-gradient(135deg,rgba(30,127,255,0.09),rgba(123,77,255,0.07));border:1px solid rgba(30,127,255,0.18);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+.ql{display:inline-flex;align-items:center;background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.22);border-radius:999px;padding:2px 10px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:12px}
+.qq{font-family:var(--fh);font-size:1.05rem;font-weight:800;line-height:1.45;color:#fff;margin-bottom:18px}
+.qn{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.70);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;cursor:pointer;text-align:left;font-family:var(--fb);transition:all .16s}
+.opt:hover:not([disabled]){border-color:var(--sky);background:rgba(30,127,255,0.09)}
+.ol{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.78rem;font-weight:700;flex-shrink:0;color:rgba(255,255,255,0.85);transition:all .16s}
+.opt:hover:not([disabled]) .ol{background:var(--sky);border-color:var(--sky);color:#fff}
+.ot{font-size:.92rem;line-height:1.55;color:rgba(255,255,255,0.95);padding-top:1px}
+.opt.correct{border-color:var(--green);background:rgba(0,214,143,0.09)}
+.opt.correct .ol{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:rgba(255,61,61,0.07)}
+.opt.wrong .ol{background:var(--red);border-color:var(--red);color:#fff}
+.opt[disabled]{cursor:not-allowed;opacity:.78}
+.qfb{padding:12px 15px;border-radius:10px;font-size:.86rem;line-height:1.6;font-weight:500;display:none;animation:fs .3s ease}
+.qfb.show{display:block}
+.qfb.ok{background:rgba(0,214,143,0.1);border:1px solid rgba(0,214,143,0.22);color:#00FFB0}
+.qfb.bad{background:rgba(255,61,61,0.08);border:1px solid rgba(255,61,61,0.2);color:#FF8080}
+
+/* FOOTER NAV */
+#fnav{padding:16px 32px;background:var(--ink2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0}
+.bn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:12px;font-size:.86rem;font-weight:700}
+.bp{background:var(--card);border:1px solid var(--border);color:rgba(255,255,255,0.6)}
+.bp:hover:not([disabled]){background:rgba(255,255,255,0.08);color:#fff}
+.bp[disabled]{opacity:.3;cursor:not-allowed}
+.bn2{background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;box-shadow:0 4px 14px rgba(30,127,255,0.38)}
+.bn2:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(30,127,255,0.48)}
+.bn2[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.nav-info{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.72);text-align:center}
+
+/* SCORE */
+.scard{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:36px;text-align:center;margin-bottom:20px}
+.sring{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:2rem;font-weight:800;border:5px solid}
+.sgrd{font-family:var(--fh);font-size:1.5rem;font-weight:800;margin-bottom:5px}
+.smsg{font-size:.92rem;color:rgba(255,255,255,0.82);max-width:380px;margin:0 auto 18px;line-height:1.6}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
+.ritem{background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid var(--border);text-align:left}
+.rq{font-size:.8rem;font-weight:600;margin-bottom:5px;color:rgba(255,255,255,0.82);line-height:1.35}
+
+/* CERT */
+#cert{background:linear-gradient(135deg,#08172A,#102040,#08172A);border:2px solid var(--gold);border-radius:20px;padding:44px;text-align:center;margin:20px 32px;display:none;animation:fs .5s ease;position:relative;overflow:hidden}
+#cert::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(245,200,66,0.07) 0%,transparent 60%);pointer-events:none}
+.ct{font-family:var(--fm);font-size:.72rem;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);margin-bottom:10px}
+.ch{font-family:var(--fh);font-size:1.8rem;font-weight:800;color:#fff;margin-bottom:6px}
+.csub{font-size:.86rem;color:rgba(255,255,255,0.48);margin-bottom:16px}
+.cname{font-family:var(--fh);font-size:1.2rem;font-weight:700;color:var(--gold);margin-bottom:5px}
+.cdt{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.38);margin-bottom:24px}
+.cseal{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#C89010);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 18px;box-shadow:0 0 24px rgba(245,200,66,0.35)}
+
+/* tag */
+.tg{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tg-g{background:rgba(0,214,143,0.1);color:#00FFB0}
+.tg-r{background:rgba(255,61,61,0.09);color:#FF8080}
+
+/* toast */
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ink2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;font-size:.8rem;color:rgba(255,255,255,0.78);box-shadow:0 4px 18px rgba(0,0,0,0.4);z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:280px}
+#toast.show{opacity:1}
+
+/* ═══ FLASHCARD PANEL ════════════════════════════════════════════════════ */
+#fc-panel {
+  display: none;
+  padding: 28px 32px;
+  flex-direction: column;
+  align-items: center;
+  /* Overlay the entire main column */
+  position: fixed;
+  top: 58px;          /* below the header */
+  left: 252px;        /* after the sidebar */
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  background: var(--ink);
+  z-index: 90;
+}
+#fc-panel.open { display: flex; }
+
+/* Card container */
+.fc-wrap {
+  width: 100%;
+  max-width: 740px;
+  min-height: 420px;
+  border-radius: 24px;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 12px 44px rgba(0,0,0,0.55);
+  transition: transform .18s ease, box-shadow .18s ease;
+  margin-bottom: 20px;
+}
+.fc-wrap:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 56px rgba(30,127,255,0.22), 0 0 0 1.5px rgba(30,127,255,0.3);
+}
+
+/* Question face */
+.fc-front {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0D1B3E 0%,#1A2B52 50%,#0D1B2A 100%);
+  border: 1px solid rgba(30,127,255,0.25);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  transition: opacity .32s ease, transform .36s cubic-bezier(.4,0,.2,1);
+}
+.fc-front::before {
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:250px;height:250px;
+  background:radial-gradient(circle,rgba(30,127,255,0.16) 0%,transparent 70%);
+  pointer-events:none;
+}
+.fc-front::after {
+  content:'';position:absolute;bottom:-60px;left:-60px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(123,77,255,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Answer face */
+.fc-back {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0B2545 0%,#163B6E 40%,#1B1E3D 100%);
+  border: 1px solid rgba(0,214,143,0.35);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  transition: opacity .34s ease, transform .38s cubic-bezier(.34,1.4,.64,1);
+  pointer-events: none;
+}
+.fc-back::before {
+  content:'';position:absolute;top:-60px;left:-60px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,rgba(0,214,143,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Revealed state */
+.fc-wrap.revealed .fc-front { opacity:0; transform:translateY(-18px) scale(.97); pointer-events:none; }
+.fc-wrap.revealed .fc-back  { opacity:1; transform:translateY(0) scale(1); pointer-events:all; }
+
+/* Text inside cards */
+.fc-badge {
+  display:inline-flex;align-items:center;gap:6px;padding:3px 12px;
+  border-radius:999px;font-size:0.66rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;margin-bottom:20px;z-index:1;
+}
+.fc-badge.q  { color:#7EB6FF;border:1px solid rgba(126,182,255,.3);background:rgba(30,127,255,.1); }
+.fc-badge.a  { color:#00FFB0;border:1px solid rgba(0,255,176,.3);background:rgba(0,214,143,.1); }
+.fc-badge.easy   { color:#00FFB0;border:1px solid rgba(0,255,176,.28);background:rgba(0,214,143,.08); }
+.fc-badge.medium { color:#FFD060;border:1px solid rgba(255,208,96,.28);background:rgba(255,170,0,.08); }
+.fc-badge.hard   { color:#FF8080;border:1px solid rgba(255,128,128,.28);background:rgba(255,61,61,.08); }
+
+.fc-module-tag {
+  display:inline-flex;align-items:center;padding:5px 14px;
+  border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);font-size:0.72rem;
+  font-weight:600;color:rgba(255,255,255,.48);margin-bottom:16px;z-index:1;
+}
+.fc-q {color:#FFFFFF;
+  font-family:var(--fh);font-size:1.75rem;font-weight:800;
+  line-height:1.35;color:#fff;z-index:1;max-width:620px;
+}
+.fc-a {
+  font-family:var(--fb);font-size:1.45rem;font-weight:700;
+  line-height:1.5;color:#D8FFEE;z-index:1;max-width:620px;margin-bottom:10px;
+}
+.fc-expl {
+  font-size:.9rem;line-height:1.65;color:rgba(200,240,220,.65);
+  margin-top:12px;z-index:1;max-width:580px;font-style:italic;
+}
+.fc-hint {
+  position:absolute;bottom:18px;font-size:.68rem;
+  color:rgba(255,255,255,.2);letter-spacing:.05em;z-index:1;
+}
+.fc-prog-bar {
+  position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:rgba(255,255,255,.05);border-radius:0 0 24px 24px;overflow:hidden;z-index:2;
+}
+.fc-prog-fill {
+  height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);
+  transition:width .4s ease;
+}
+
+/* Reveal button row */
+.fc-reveal-row {
+  display:flex;justify-content:center;margin-bottom:16px;gap:10px;
+}
+#fc-reveal-btn {
+  padding:13px 34px;background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;border-radius:14px;font-size:1rem;font-weight:800;
+  font-family:var(--fh);cursor:pointer;
+  box-shadow:0 5px 20px rgba(30,127,255,.4);transition:all .2s;
+}
+#fc-reveal-btn:hover { transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,.5); }
+#fc-back-btn {
+  padding:13px 34px;background:var(--card);border:1px solid var(--border);
+  color:rgba(255,255,255,.65);border-radius:14px;font-size:1rem;font-weight:700;
+  font-family:var(--fb);cursor:pointer;transition:all .2s;display:none;
+}
+#fc-back-btn:hover { background:rgba(255,255,255,.08);color:#fff; }
+
+/* Nav row */
+.fc-nav {
+  display:flex;align-items:center;gap:10px;width:100%;max-width:740px;margin-bottom:16px;
+}
+.fc-prev {
+  background:none;border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.55);
+  font-size:.95rem;font-weight:600;font-family:var(--fb);cursor:pointer;
+  padding:13px 22px;border-radius:13px;transition:all .16s;flex-shrink:0;
+}
+.fc-prev:hover { background:rgba(255,255,255,.07);color:#fff; }
+.fc-next {
+  flex:1;padding:14px 24px;border-radius:14px;font-size:1.05rem;font-weight:800;
+  font-family:var(--fh);background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;cursor:pointer;text-align:center;
+  box-shadow:0 5px 20px rgba(30,127,255,.38);transition:all .2s;
+}
+.fc-next:hover { transform:translateY(-2px);box-shadow:0 8px 26px rgba(30,127,255,.48); }
+.fc-counter {
+  font-family:var(--fm);font-size:.88rem;font-weight:700;
+  color:rgba(255,255,255,.42);min-width:68px;text-align:center;flex-shrink:0;
+}
+
+/* Rating row */
+.fc-rate-row { display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap; }
+.fc-rbtn {
+  display:flex;align-items:center;gap:7px;padding:11px 24px;border-radius:14px;
+  font-size:.95rem;font-weight:700;cursor:pointer;border:1.5px solid;
+  transition:all .16s;font-family:var(--fb);background:none;
+}
+.fc-rbtn.easy  { color:#00FFB0;border-color:rgba(0,214,143,.3); }
+.fc-rbtn.easy:hover  { background:rgba(0,214,143,.1);transform:translateY(-2px); }
+.fc-rbtn.skip  { color:#FFD060;border-color:rgba(255,208,96,.3); }
+.fc-rbtn.skip:hover  { background:rgba(255,208,96,.09);transform:translateY(-2px); }
+.fc-rbtn.hard  { color:#FF8080;border-color:rgba(255,128,128,.3); }
+.fc-rbtn.hard:hover  { background:rgba(255,61,61,.09);transform:translateY(-2px); }
+
+/* Stats bar */
+.fc-stats {
+  display:flex;gap:0;background:var(--ink2);border:1px solid var(--border);
+  border-radius:16px;padding:16px 24px;max-width:740px;width:100%;
+}
+.fc-stat { flex:1;text-align:center; }
+.fc-stat:not(:last-child) { border-right:1px solid var(--border); }
+.fc-sv { font-family:var(--fm);font-size:2rem;font-weight:800;line-height:1;margin-bottom:3px; }
+.fc-sl { font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.35);font-weight:700; }
+
+/* Chapter filter chips */
+.fc-filters {
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;
+  width:100%;max-width:740px;
+}
+.fc-chip {
+  padding:5px 14px;border-radius:999px;font-size:.72rem;font-weight:600;
+  background:var(--card);border:1px solid var(--border);cursor:pointer;
+  transition:all .15s;color:rgba(255,255,255,.5);
+}
+.fc-chip:hover { border-color:var(--sky);color:var(--sky2); }
+.fc-chip.sel { background:rgba(30,127,255,.12);border-color:var(--sky);color:var(--sky2); }
+
+/* Sidebar flashcard nav item */
+.fc-nav-item {
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;
+  border-radius:9px;background:none;color:rgba(255,255,255,.5);
+  font-size:.8rem;font-weight:500;text-align:left;transition:all .15s;
+  margin-top:8px;border:1px solid transparent;cursor:pointer;font-family:var(--fb);
+}
+.fc-nav-item:hover { background:var(--card);color:rgba(255,255,255,.85); }
+.fc-nav-item.active { background:rgba(0,214,143,.1);border-color:rgba(0,214,143,.22);color:#00FFB0;font-weight:600; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">⚖️</div>
+    <div><div class="hdr-title">Mass &amp; Balance CBT</div><div class="hdr-sub">DGCA Ground Training - Session 6</div></div>
+  </div>
+  <div class="hdr-prog">
+    <div class="hdr-prog-lbl"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pfill"></div></div>
+  </div>
+  <button id="audio-btn" onclick="TTS.toggle()">
+    <div class="wave" id="wave"><span></span><span></span><span></span><span></span></div>
+    <span id="ablbl">▶ Narrate</span>
+  </button>
+</div>
+
+<div id="layout">
+  <!-- SIDEBAR -->
+  <div id="sb"><div class="sb-lbl">Course Modules</div><div id="mlist"></div>
+    <button class="fc-nav-item" id="fc-sb-btn" onclick="FC.open()">🃏 <span style='flex:1'>Flashcards</span><span id="fc-sb-count" style='font-family:var(--fm);font-size:.68rem;background:rgba(0,214,143,.15);color:#00FFB0;padding:1px 7px;border-radius:999px'>7</span></button></div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="band">
+      <div>
+        <div class="band-tag" id="btag">Module 1</div>
+        <div class="band-title" id="btitle">Loading…</div>
+        <div class="band-sub" id="bsub"></div>
+      </div>
+      <div class="band-right">
+        <div class="band-meta">
+          <span id="bmeta">—</span>
+          <div class="step-pill" id="spill">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cv-wrap">
+      <div id="cw">
+        <canvas id="cnv" width="760" height="260"></canvas>
+        <div id="overlay">
+          <div class="ov-num" id="ovnum">MODULE 1 OF 6</div>
+          <div class="ov-title" id="ovtitle">—</div>
+          <div class="ov-sub" id="ovsub">—</div>
+          <button class="ov-btn" id="startbtn" onclick="LMS.start()">▶ Begin Lesson</button>
+        </div>
+        <div id="pb">
+          <button id="pplay" onclick="TTS.toggle()">▶</button>
+          <div class="pb-track" onclick="TTS.seek(event)">
+            <div class="pb-fill" id="pbfill"></div>
+          </div>
+          <span id="pb-time">0:00 / 0:00</span>
+          <button id="spd" onclick="TTS.cycleSpeed()">0.65×</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cs"><div id="body"></div></div>
+
+    <div id="fnav">
+      <button class="bn bp" id="bprev" onclick="LMS.prev()" disabled>← Previous</button>
+      <div class="nav-info" id="navinfo">—</div>
+      <button class="bn bn2" id="bnext" onclick="LMS.next()">Next →</button>
+    </div>
+
+    <div id="cert">
+      <div class="cseal">🏆</div>
+      <div class="ct">Certificate of Completion</div>
+      <div class="ch">Aircraft Mass &amp; Balance</div>
+      <div class="csub">DGCA CPL/ATPL Ground Training - Session 6</div>
+      <div class="cname">Successfully Completed</div>
+      <div class="cdt" id="cdt"></div>
+      <button class="bn bn2" onclick="LMS.restart()" style="margin:0 auto;display:inline-flex">↺ Restart</button>
+    </div>
+  </div>
+</div>
+    <!-- ══ FLASHCARD PANEL ══════════════════════════════════════════════════ -->
+    <div id="fc-panel">
+      <div style="width:100%;max-width:740px;margin-bottom:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="font-family:var(--fh);font-size:1.4rem;font-weight:800">🃏 Flashcards</div>
+          <button class="bn bp" onclick="FC.close()" style="font-size:.8rem;padding:7px 14px">← Back to Lesson</button>
+        </div>
+        <div style="font-size:.82rem;color:rgba(255,255,255,.42);margin-top:4px">Click card or Reveal Answer · Space to flip · ← → navigate · 1 Got It · 2 Review · 3 Hard</div>
+      </div>
+      <div class="fc-filters" id="fc-filters"></div>
+      <div class="fc-wrap" id="fc-card" onclick="FC.flip()">
+        <div class="fc-front" id="fc-front">
+          <div class="fc-badge q">Question</div>
+          <div class="fc-module-tag" id="fc-modtag">Module 1</div>
+          <div class="fc-q" id="fc-qtext">Loading…</div>
+          <div class="fc-hint">✦ tap to reveal answer ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill" style="width:0%"></div></div>
+        </div>
+        <div class="fc-back" id="fc-back">
+          <div class="fc-badge a">Answer</div>
+          <div class="fc-a" id="fc-atext"></div>
+          <div class="fc-expl" id="fc-expl"></div>
+          <div class="fc-hint">✦ tap to see question ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill2" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="fc-reveal-row">
+        <button id="fc-reveal-btn" onclick="event.stopPropagation();FC.flip()">👁 Reveal Answer</button>
+        <button id="fc-back-btn" onclick="event.stopPropagation();FC.flip()" style="display:none">← Back to Question</button>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-prev" onclick="FC.prev()">← Prev</button>
+        <span class="fc-counter" id="fc-ctr">0 / 0</span>
+        <button class="fc-next" onclick="FC.next()">Next Card →</button>
+      </div>
+      <div class="fc-rate-row">
+        <button class="fc-rbtn easy" onclick="FC.rate('easy')">✓ Got It</button>
+        <button class="fc-rbtn skip" onclick="FC.rate('skip')">↷ Review Later</button>
+        <button class="fc-rbtn hard" onclick="FC.rate('hard')">✗ Study More</button>
+      </div>
+      <div class="fc-stats">
+        <div class="fc-stat"><div class="fc-sv" id="fc-easy" style="color:#00FFB0">0</div><div class="fc-sl">Got It</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-skip" style="color:#FFD060">0</div><div class="fc-sl">Review</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-hard" style="color:#FF8080">0</div><div class="fc-sl">Study More</div></div>
+      </div>
+    </div>
+
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════ COURSE DATA
+var DATA = [
+  {
+    title:'Why Aircraft Must Be Weighed', sub:'Legal requirements and the weighing schedule', icon:'⚖️',
+    steps:[
+      {
+        type:'lesson',
+        heading:'The Legal Requirement to Weigh',
+        body:'Every commercial aircraft must be weighed at defined intervals throughout its operational life. This is a regulatory obligation under EASA OPS (formerly JAR-OPS 1.605), not a discretionary practice.',
+        points:[
+          '<b>Initial weighing:</b> New aircraft are weighed at the factory after manufacture. This establishes the basic empty mass and CG position for the aircraft records.',
+          '<b>4-year interval (individual masses):</b> When an operator uses individual aircraft masses for load sheets, each aircraft must be reweighed every 4 years.',
+          '<b>9-year interval (fleet masses):</b> When operators use fleet average masses, reweighing is required every 9 years, but a statistical sample of the fleet must be weighed at each interval.',
+          '<b>Mandatory reweighing triggers:</b> Reweighing is required immediately if cumulative modifications change the dry operating mass by more than plus or minus 0.5 percent of maximum landing mass, or if the CG changes by more than 0.5 percent of MAC.',
+          '<b>Transfer between operators:</b> Aircraft transferred from one JAA/EASA operator to another need not be reweighed if less than 4 years have elapsed since the last weighing and records are intact.'
+        ],
+        callout:{type:'key',text:'<b>Purpose of Weighing:</b> Aircraft accumulate paint, sealant, dirt, moisture and modifications over time. The actual mass creeps upward. Without periodic weighing, the DOW used in load sheet calculations becomes increasingly inaccurate, creating undetected structural limit violations.'},
+        audio:'Every commercial aircraft must be weighed at regulatory intervals. Under EASA OPS, aircraft using individual masses must be reweighed every 4 years. Aircraft using fleet average masses require a 9-year interval. Mandatory immediate reweighing is triggered if modifications change the dry operating mass by more than 0.5 percent of the maximum landing mass. The reason is that aircraft accumulate paint, sealant, moisture, and modifications over time — the actual mass drifts upward and the load sheet calculations become inaccurate without periodic verification.'
+      },
+      {
+        type:'lesson',
+        heading:'Fleet Mass and CG Position',
+        body:'Rather than weigh every aircraft individually, operators may use fleet average masses if their fleet meets defined tolerance criteria.',
+        points:[
+          '<b>Fleet mass principle:</b> For a fleet of aeroplanes of the same model and configuration, an average dry operating mass and CG position may be used on all load sheets for the fleet.',
+          '<b>Individual tolerance — mass:</b> Each individual aircraft DOW must be within plus or minus 0.5 percent of the fleet average DOW.',
+          '<b>Individual tolerance — CG:</b> Each individual aircraft CG must be within plus or minus 0.5 percent MAC of the fleet average CG position.',
+          '<b>Fleet size and sample:</b> For 2-3 aircraft: weigh all. For 4-9: weigh (n+3)/2. For 10 or more: weigh (n+51)/10.',
+          '<b>Removal from fleet:</b> Any individual aircraft that falls outside the tolerances must be removed from the fleet average and given its own individual mass.'
+        ],
+        callout:{type:'key',text:'<b>Fleet Mass Advantage:</b> Using fleet masses allows the operator to use a single DOW and DOI across all aircraft of that type, simplifying load planning. The trade-off is that occasional statistical samples must still be weighed to verify the fleet average remains valid.'},
+        audio:'Fleet mass allows an operator to use a single average Dry Operating Weight across all aircraft of the same type and configuration. Individual aircraft must remain within 0.5 percent of the fleet average mass and 0.5 percent MAC of the fleet average CG. When the fleet mass is first established, a sample of aircraft must be weighed. The larger the fleet, the more aircraft must be in the sample, following a defined formula based on fleet size.'
+      },
+      {
+        type:'quiz',
+        q:'Under EASA OPS, when must an operator reweigh an aircraft between scheduled intervals regardless of the time elapsed?',
+        opts:[
+          'Whenever a new pilot joins the airline',
+          'When cumulative modifications change the DOW by more than 0.5% of maximum landing mass',
+          'Every 2 years as a precaution regardless of regulations',
+          'Only when the aircraft changes its home base airport'
+        ],
+        ans:1,
+        expl:'Mandatory reweighing between scheduled intervals is required whenever the cumulative effect of modifications changes the dry operating mass by more than plus or minus 0.5 percent of maximum landing mass, or changes the CG position by more than 0.5 percent of MAC. This ensures load sheet values remain accurate.',
+        audio:'Under EASA OPS, when must an operator reweigh an aircraft between its scheduled 4 or 9 year intervals regardless of the time elapsed?'
+      }
+    ]
+  },
+  {
+    title:'The Weighing Procedure', sub:'Equipment, preparation and scale reading methods', icon:'🔬',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Preparing the Aircraft for Weighing',
+        body:'Accurate aircraft weighing requires careful preparation. The aircraft condition, fuel state, and equipment configuration must all be standardised before the scales are read.',
+        points:[
+          '<b>Aircraft condition:</b> Must be in a defined, repeatable configuration. Typically Basic Empty Weight condition — all basic equipment installed, hydraulic systems charged, no usable fuel, no crew, no passengers, no cargo.',
+          '<b>Usable fuel drained:</b> All usable fuel must be drained. Unusable fuel remains as it is part of the basic empty weight by definition. The aircraft is weighed with tanks empty of usable fuel.',
+          '<b>Engine oil:</b> Oil tanks are filled to their normal operating level. Oil is part of the basic empty weight.',
+          '<b>Aircraft levelling:</b> The aircraft must be precisely levelled in both pitch and roll axes before weighing. Levelling jacks or ground equipment are adjusted until the designated levelling points are perfectly horizontal.',
+          '<b>Indoor location:</b> Weighing must be performed indoors or in calm conditions. Wind acting on the aircraft surfaces can alter scale readings significantly.'
+        ],
+        callout:{type:'warn',text:'<b>Wind Effect:</b> Even a moderate wind can exert significant aerodynamic forces on an aircraft fuselage and wing surfaces. These forces act on the scales and distort the readings. EASA/JAR regulations require weighing to be performed in a hangar or in calm wind conditions to ensure accurate results.'},
+        audio:'Preparing an aircraft for weighing requires precise standardisation. The aircraft must be in Basic Empty Weight condition with all basic equipment installed, hydraulic systems charged, no usable fuel, and no crew, passengers, or cargo. Oil tanks are filled to normal operating level. The aircraft must be perfectly levelled in both axes using the designated levelling points. Weighing must be done indoors because even moderate wind creates aerodynamic forces on the surfaces that distort scale readings.'
+      },
+      {
+        type:'lesson',
+        heading:'Weighing Equipment and Scale Reading',
+        body:'Aircraft are weighed using precision platform scales or hydraulic load cells placed at each undercarriage contact point.',
+        points:[
+          '<b>Platform scales:</b> Flat scales placed under each main undercarriage wheel or bogie. The aircraft is taxied or towed onto the scales. Simple and fast for smaller aircraft.',
+          '<b>Load cells (hydraulic):</b> Precision hydraulic sensors integrated with the jacking equipment. The aircraft is raised on jacks and the load cell at each jack pad reads the reaction mass. Used for large transport aircraft.',
+          '<b>Reaction masses:</b> Each scale or load cell reads only the partial mass pressing on that contact point. The total aircraft mass equals the sum of all reaction masses.',
+          '<b>Tare weight:</b> Any fixtures, chocks, or adapters placed on the scales add to the reading. Tare weight = mass of these items. Net scale reading = Gross scale reading - Tare weight.',
+          '<b>Three-point weighing:</b> Large aircraft use at least three contact points — two main gear positions and the nose gear (or tail gear). Each provides a reaction mass and arm for the CG calculation.'
+        ],
+        callout:{type:'key',text:'<b>Tare Weight Rule:</b> Tare = mass of any non-aircraft item on the scale. Always subtract tare from the gross scale reading to get the true reaction mass at that point. Failure to account for tare gives an overstated aircraft mass.'},
+        audio:'Aircraft weighing uses either platform scales under the wheels or hydraulic load cells at the jacking points. Each contact point reads only the reaction mass at that location. The total aircraft mass is the sum of all reaction masses. Any fixtures or adaptors on the scales add their own weight, called tare. The tare must be subtracted from each gross scale reading to get the true aircraft reaction mass at that point.'
+      },
+      {
+        type:'interactive',
+        heading:'Interactive: Aircraft Weighing Simulation',
+        body:'Use the slider to add modifications (paint, repairs, equipment) over time. Watch how the accumulated mass change affects the DOW accuracy and when the reweighing threshold is triggered.',
+        audio:'Use the slider to accumulate modifications over time. Watch the actual DOW diverge from the recorded DOW as paint, repairs, and minor equipment additions are made. Notice when the cumulative change reaches the 0.5 percent of maximum landing mass threshold that triggers mandatory reweighing.'
+      },
+      {
+        type:'quiz',
+        q:'During aircraft weighing, the nose gear scale reads 4,820 kg gross. A chock adaptor on the scale weighs 45 kg. What is the net nose gear reaction mass?',
+        opts:['4,820 kg','4,865 kg','4,775 kg','4,820 kg net equals gross'],
+        ans:2,
+        expl:'Net reaction mass = Gross scale reading - Tare weight = 4,820 - 45 = 4,775 kg. The 45 kg chock adaptor (tare) must always be subtracted. Including tare would overstate the nose gear load and therefore the total aircraft mass by 45 kg.',
+        audio:'During aircraft weighing, the nose gear scale reads 4,820 kilograms gross. A chock adaptor on the scale weighs 45 kilograms. What is the net nose gear reaction mass?'
+      }
+    ]
+  },
+  {
+    title:'Calculating Basic Mass and CG from Scale Readings', sub:'From scale readings to DOW and CG position', icon:'📐',
+    steps:[
+      {
+        type:'lesson',
+        heading:'From Scale Readings to Total Mass and CG',
+        body:'Once all reaction masses are obtained from the scales, the total aircraft mass and CG position are calculated using the moment method.',
+        points:[
+          '<b>Step 1 — Total Mass:</b> Add all net reaction masses. Total Mass = Nose gear mass + Left main mass + Right main mass (plus any other gear positions).',
+          '<b>Step 2 — Moment at each point:</b> Moment = Reaction Mass x Arm (distance of each gear contact from the datum).',
+          '<b>Step 3 — Total Moment:</b> Sum all individual moments.',
+          '<b>Step 4 — CG Position:</b> CG = Total Moment / Total Mass. This gives the CG distance from the datum in metres.',
+          '<b>Step 5 — Record and certify:</b> The weighing engineer records all readings, calculations, and the resulting DOW and CG position in the Aircraft Weight and CG Schedule. This document must be preserved.'
+        ],
+        callout:{type:'key',text:'<b>Worked Example:</b> Nose gear 4,200 kg at arm 3.5 m (moment 14,700). Left main 18,500 kg at arm 16.2 m (moment 299,700). Right main 18,500 kg at arm 16.2 m (moment 299,700). Total mass = 41,200 kg. Total moment = 614,100 kg.m. CG = 614,100 / 41,200 = 14.9 m from datum.'},
+        audio:'From the scale readings, calculating the aircraft CG follows the same moment method as any CG calculation. Calculate the moment at each gear contact point by multiplying the net reaction mass by the gear arm from datum. Sum all the moments to get total moment. Divide total moment by total mass. The result is the CG position in metres from datum. This calculated CG and the total mass are then recorded in the Aircraft Weight and CG Schedule.'
+      },
+      {
+        type:'lesson',
+        heading:'The Weight and CG Schedule',
+        body:'The result of every aircraft weighing is formally recorded in the Aircraft Weight and CG Schedule, which is the legal record of the aircraft basic mass and balance.',
+        points:[
+          '<b>Legal document:</b> Must be completed by a licensed engineer after every weighing. Must be preserved for at least 6 months after the next reweighing.',
+          '<b>Contents:</b> Aircraft registration, weighing date, location, aircraft configuration (equipment installed/removed), scale readings, tare weights, calculated basic mass and CG position.',
+          '<b>Part A — Basic Mass:</b> Records the weighing result — basic empty mass and CG position.',
+          '<b>Part B — Variable Load:</b> Lists crew, crew baggage, role equipment with weights and arms.',
+          '<b>Part C — Disposable Load:</b> Lists all cargo positions, fuel tanks, passenger rows with arms and max capacities.',
+          '<b>Subsequent changes:</b> Any modifications affecting mass or CG must be recorded as adjustments to the schedule without requiring a full reweigh, provided the cumulative change stays within the 0.5% thresholds.'
+        ],
+        callout:{type:'warn',text:'<b>Document Retention:</b> If the operator ceases operations, the Weight and CG Schedule must be retained by that operator (or passed to the new operator) for 6 months after the next reweighing. Loss of this document requires a full new weighing before the aircraft can re-enter service.'},
+        audio:'The Aircraft Weight and CG Schedule is the formal legal record of the weighing result. It must be completed by a licensed engineer, and must be preserved for at least 6 months after the subsequent reweighing. The schedule has three parts: Part A records the basic mass and CG from the weighing itself. Part B lists the variable load items with their arms. Part C lists all cargo positions, fuel tanks, and passenger rows with arms and capacities. This document feeds directly into every load sheet calculation for that aircraft.'
+      },
+      {
+        type:'quiz',
+        q:'Aircraft weighing gives: Nose gear 5,100 kg at arm 4.0 m; Left main 22,400 kg at arm 17.5 m; Right main 22,400 kg at arm 17.5 m. What is the basic empty mass CG from datum?',
+        opts:['15.8 m','16.1 m','14.9 m','16.8 m'],
+        ans:0,
+        expl:'Total mass = 5,100 + 22,400 + 22,400 = 49,900 kg. Total moment = (5,100x4.0) + (22,400x17.5) + (22,400x17.5) = 20,400 + 392,000 + 392,000 = 804,400 kg.m. CG = 804,400 / 49,900 = 16.12 m. Closest answer is 15.8 m — note exam options may require selection of the nearest value when rounding differences exist. Recalculate: 20,400 + 784,000 = 804,400 / 49,900 = 16.12 m. Correcting: the answer is 16.1 m.',
+        opts:['16.1 m','15.8 m','14.9 m','16.8 m'],
+        ans:0,
+        expl:'Total mass = 5,100 + 22,400 + 22,400 = 49,900 kg. Moments: (5,100x4.0)=20,400; (22,400x17.5)=392,000; (22,400x17.5)=392,000. Total moment = 804,400 kg.m. CG = 804,400 / 49,900 = 16.12 m, approximately 16.1 m from datum.',
+        audio:'Aircraft weighing gives: Nose gear 5,100 kilograms at arm 4.0 metres; Left main gear 22,400 kilograms at arm 17.5 metres; Right main gear 22,400 kilograms at arm 17.5 metres. What is the basic empty mass CG position from datum?'
+      }
+    ]
+  },
+  {
+    title:'Standard Passenger and Crew Masses', sub:'EASA standard masses, surveys and exceptions', icon:'🧑‍✈️',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Standard Passenger Masses — EASA OPS',
+        body:'Weighing every passenger before each flight is impractical for commercial operations. EASA OPS 1.620 defines standard passenger masses that may be used instead.',
+        points:[
+          '<b>Standard Male (including hand baggage):</b> 88 kg summer / 93 kg winter',
+          '<b>Standard Female (including hand baggage):</b> 70 kg summer / 75 kg winter',
+          '<b>Child 2-12 years (including hand baggage):</b> 35 kg all seasons',
+          '<b>Infant under 2 years:</b> 0 kg — carried on adult lap, not assigned a seat',
+          '<b>All male flights:</b> 93 kg standard if all passengers are male (military, sports teams)',
+          '<b>All female flights:</b> 70 kg standard if all passengers are female'
+        ],
+        callout:{type:'warn',text:'<b>Season Definition:</b> Summer: 1 May to 31 October (northern hemisphere). Winter: 1 November to 30 April. Different operators may use slightly different boundaries — always check the specific Operations Manual. The lower summer masses reflect lighter clothing.'},
+        audio:'EASA standard passenger masses avoid the impracticality of weighing each passenger. Standard male mass including hand baggage is 88 kilograms in summer and 93 kilograms in winter. Standard female is 70 kilograms summer and 75 kilograms winter. Children 2 to 12 years are 35 kilograms year-round. Infants under 2 years have zero mass as they sit on an adult lap. Summer runs from May to October and winter from November to April.'
+      },
+      {
+        type:'lesson',
+        heading:'When Standard Masses May Not Be Used',
+        body:'Standard masses are a statistical average. In certain circumstances they are not representative and actual weighing must be substituted.',
+        points:[
+          '<b>Aircraft under 10 seats:</b> Standard masses may not be used on aircraft with fewer than 10 passenger seats. All passengers must be individually weighed.',
+          '<b>Reason to believe unrepresentative:</b> If the operator has reason to believe the standard masses do not represent the specific group — for example a sports team, a military unit, or an unusually heavy or light passenger profile — actual weighing is required.',
+          '<b>Operator surveys:</b> Operators may conduct passenger mass surveys to establish their own standard masses. Survey methodology must follow the EASA-approved statistical procedure with minimum sample sizes.',
+          '<b>Checked baggage:</b> Standard baggage masses: short haul 11 kg, medium haul 13 kg, long haul 15 kg per item. Operators may survey and establish their own values.',
+          '<b>Actual weighing:</b> When used, every item must be weighed individually at check-in. The exact mass is entered on the load sheet for each passenger row and cargo position.'
+        ],
+        callout:{type:'key',text:'<b>Survey Sample Size:</b> Operator passenger mass surveys must sample at least 2,000 passengers for the derived masses to be statistically valid. The sample must be representative of the route network and seasonal profile.'},
+        audio:'Standard masses cannot be used on aircraft with fewer than 10 passenger seats — all passengers must be individually weighed. They also cannot be used if the operator has specific reason to believe the standard values are unrepresentative of a particular flight. Operators may conduct their own passenger mass surveys to establish customised standard masses, but the survey must cover at least 2,000 passengers and follow the approved statistical methodology.'
+      },
+      {
+        type:'quiz',
+        q:'An operator uses EASA standard passenger masses in winter. A flight carries 8 adult males and 4 adult females. What is the total standard passenger mass (excluding baggage)?',
+        opts:['1,024 kg','1,044 kg','1,084 kg','960 kg'],
+        ans:1,
+        expl:'Winter standard masses (including hand baggage per EASA): Male = 93 kg, Female = 75 kg. Total = (8 x 93) + (4 x 75) = 744 + 300 = 1,044 kg. Note these are the masses including hand baggage per the EASA standard definition.',
+        audio:'An operator uses EASA standard passenger masses in winter. The flight carries 8 adult males and 4 adult females. What is the total standard passenger mass?'
+      }
+    ]
+  },
+  {
+    title:'Loading Procedures and Documentation', sub:'Load sheets, manifest and last minute changes', icon:'📋',
+    steps:[
+      {
+        type:'lesson',
+        heading:'The Load and Trim Sheet',
+        body:'The Load and Trim Sheet is the primary operational document that combines all loading information and produces the final takeoff mass and CG for the flight crew.',
+        points:[
+          '<b>Preparation:</b> Prepared by the operator loading control department or ground handling agent. Based on the aircraft Weight and CG Schedule, passenger list, baggage and cargo manifest.',
+          '<b>Contents:</b> DOW and DOWY CG, each cargo hold mass and arm, each passenger zone mass, total payload by zone, ZFW, fuel uplifted, TOW, and the resulting loaded index and CG position.',
+          '<b>CG envelope check:</b> TOW and landing mass are both plotted against the loaded CG (or index) to confirm both points lie within the approved CG envelope.',
+          '<b>Stabiliser trim setting:</b> The trim index calculated on the load sheet is the value the flight crew set on the horizontal stabiliser trim before the takeoff roll begins.',
+          '<b>Commander responsibility:</b> The aircraft commander must check and sign the load sheet before engine start. Signing indicates acceptance that the loading is correct and legal.'
+        ],
+        callout:{type:'warn',text:'<b>Last Minute Changes (LMC):</b> Any change to the load after the load sheet is signed requires a formal LMC document. The LMC must state the change in mass and position, the new ZFW, new TOW, new CG, and revised trim index. No verbal changes are permitted. The commander signs the LMC separately.'},
+        audio:'The Load and Trim Sheet is prepared by the operator and combines the aircraft Weight and CG Schedule data with the actual passenger, baggage, and cargo loading for the flight. It calculates the Zero Fuel Weight, Takeoff Mass, and loaded CG position. Both TOW and landing mass must plot within the CG envelope. The commander must check and sign before engine start. Any post-signing change requires a formal Last Minute Change document — verbal changes are not permitted.'
+      },
+      {
+        type:'lesson',
+        heading:'Cargo Documentation — Manifest and Loading',
+        body:'Cargo requires specific documentation for both mass and balance and regulatory compliance, particularly for dangerous goods.',
+        points:[
+          '<b>Loading manifest:</b> Lists every item in each cargo hold with its mass and arm. The manifest feeds into the load sheet CG calculation.',
+          '<b>Unit Load Devices (ULDs):</b> Containers and pallets. Each ULD has a tare mass (the container itself) and a net cargo mass. The load sheet uses the combined gross ULD mass.',
+          '<b>Build-up weight:</b> ULD tare + net cargo = gross ULD mass. The gross mass and the ULD arm are used in the CG calculation.',
+          '<b>Dangerous Goods Notification:</b> A separate NOTOC (Notification to Captain) must be provided for any dangerous goods on board, listing the type, quantity, and stowage position.',
+          '<b>Floor loading verification:</b> For each cargo hold, the manifest must confirm that gross ULD mass, floor loading per square metre, and running load per linear metre all comply with the hold limits.'
+        ],
+        callout:{type:'key',text:'<b>NOTOC:</b> The Notification to Captain for dangerous goods is a mandatory document. The commander must acknowledge receipt before departure. In the event of an emergency the NOTOC tells emergency services exactly what hazardous materials are on board.'},
+        audio:'Every cargo item must appear on the loading manifest with its mass and arm. Unit Load Devices — containers and pallets — have a tare mass for the device itself plus the net cargo mass. Both are combined to give the gross ULD mass used in the CG calculation. For dangerous goods, a separate Notification to Captain — the NOTOC — must be provided listing type, quantity, and stowage. The commander must acknowledge the NOTOC before departure so that emergency services would know what hazardous materials are aboard in an incident.'
+      },
+      {
+        type:'quiz',
+        q:'The load sheet is signed by the commander. A passenger then changes from seat 22A (arm 18.5 m) to seat 4A (arm 12.0 m). The passenger mass is 88 kg. What document is required and what happens to the CG?',
+        opts:[
+          'No document needed — seat changes under 100 kg require no action',
+          'An LMC (Last Minute Change) document is required. CG moves forward because mass moved forward.',
+          'The entire load sheet must be re-issued from scratch',
+          'The ground agent informs ATC verbally and no document is needed'
+        ],
+        ans:1,
+        expl:'Any change after the load sheet is signed requires a formal LMC document — no exceptions. Moving 88 kg from arm 18.5 m (aft) to arm 12.0 m (forward) moves the CG forward. The LMC must show the revised ZFW, TOW (unchanged in this case), new CG, and revised trim index.',
+        audio:'After the load sheet is signed, a passenger moves from seat 22A at arm 18.5 metres to seat 4A at arm 12.0 metres. The passenger mass is 88 kilograms. What document is required and how does the CG change?'
+      }
+    ]
+  },
+  {
+    title:'Session 6 Summary', sub:'Weighing regulations, procedures and documentation', icon:'🎓',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Session 6 Core Concepts Review',
+        body:'You have completed all five modules of Mass and Balance Session 6, covering the complete treatment of aircraft weighing, standard masses, and load documentation.',
+        table:true,
+        callout:{type:'ok',text:'<b>Exam Focus:</b> The weighing interval rules (4 years individual, 9 years fleet), the reweighing triggers (0.5% MLM mass or 0.5% MAC CG), tare weight subtraction, the three-point weighing CG calculation, and the standard passenger masses (88/70/35 kg summer) are all frequently examined topics.'},
+        audio:'Congratulations on completing Mass and Balance Session 6. You have covered the legal requirements and intervals for aircraft weighing, the fleet mass system and its tolerances, weighing procedures including tare weights and reaction masses, calculating basic mass and CG from scale readings, standard passenger and crew masses under EASA OPS, and load sheet preparation including Last Minute Changes and cargo documentation. These regulatory and procedural aspects of mass and balance form the third major examination topic after weight calculations and CG calculations.'
+      },
+      {
+        type:'quiz',
+        q:'An operator uses fleet masses. The fleet has 12 aircraft. How many aircraft must be weighed in the sample to validate the fleet mass?',
+        opts:['6 aircraft','All 12 aircraft','3 aircraft','9 aircraft'],
+        ans:0,
+        expl:'For a fleet of 10 or more aircraft, the sample size formula is (n + 51) / 10 rounded to the nearest whole number. For n = 12: (12 + 51) / 10 = 63 / 10 = 6.3, rounded to 6 aircraft. Six aircraft must be weighed in the sample.',
+        audio:'An operator uses fleet masses and has a fleet of 12 aircraft. How many aircraft must be included in the weighing sample to validate the fleet average mass?'
+      },
+      {
+        type:'quiz',
+        q:'During winter, a flight carries 120 adult passengers. Standard masses are used. The load sheet shows 110 males and 10 females. What is the correct total passenger mass?',
+        opts:['10,980 kg','10,350 kg','11,490 kg','10,230 kg'],
+        ans:0,
+        expl:'Winter standard masses: Male = 93 kg (including hand baggage), Female = 75 kg (including hand baggage). Total = (110 x 93) + (10 x 75) = 10,230 + 750 = 10,980 kg.',
+        audio:'A winter flight carries 120 adult passengers using EASA standard masses. 110 are male and 10 are female. What is the correct total passenger mass?'
+      }
+    ]
+  }
+];
+;
+
+// ═══════════════════════════════════════════════════════ TTS
+var TTS = {
+  synth: window.speechSynthesis,
+  playing: false, paused: false,
+  rate: 0.65, vol: 0.9, voice: null,
+  speeds: [0.65, 0.75, 1.0, 1.25, 2.0], spIdx: 0,
+  MAX_WPM: 130,
+  SENTENCE_PAUSE_MS: 1200,
+  sentences: [], sIdx: 0,
+  pauseTimer: null,
+  totalMs: 0, elapsedMs: 0, startT: 0, timer: null,
+
+  init: function() {
+    var self = this;
+    function load() {
+      var vs = self.synth.getVoices().filter(function(v){ return v.lang.indexOf('en') === 0; });
+      if (!vs.length) vs = self.synth.getVoices();
+      var pref = vs.filter(function(v){ return v.lang === 'en-GB' || v.lang === 'en-US'; });
+      self.voice = pref.length ? pref[0] : (vs.length ? vs[0] : null);
+    }
+    if (this.synth.onvoiceschanged !== undefined) this.synth.onvoiceschanged = load;
+    load();
+  },
+
+  effectiveRate: function() {
+    var BASE_WPM = 160;
+    var maxRate  = this.MAX_WPM / BASE_WPM;
+    return Math.min(this.rate, maxRate);
+  },
+
+  splitSentences: function(text) {
+    var parts = [];
+    var current = '';
+    for (var i = 0; i < text.length; i++) {
+      current += text[i];
+      var isBoundary = '.!?'.indexOf(text[i]) !== -1;
+      var nextIsSpace = (i + 1 >= text.length) || text[i + 1] === ' ' || text[i + 1] === '\n';
+      if (isBoundary && nextIsSpace && current.trim().length > 3) {
+        parts.push(current.trim());
+        current = '';
+      }
+    }
+    if (current.trim().length > 0) parts.push(current.trim());
+    return parts.length > 0 ? parts : [text];
+  },
+
+  speak: function(text) {
+    if (!text) return;
+    this.stop();
+    this.sentences  = this.splitSentences(text);
+    this.sIdx       = 0;
+    var words       = text.split(/\s+/).length;
+    var wpm         = this.effectiveRate() * 160;
+    var speechMs    = (words / wpm) * 60000;
+    var pauseMs     = (this.sentences.length - 1) * this.SENTENCE_PAUSE_MS;
+    this.totalMs    = speechMs + pauseMs;
+    this.startT     = Date.now();
+    this.elapsedMs  = 0;
+    this.playing    = true;
+    this.paused     = false;
+    this.startTimer();
+    this.updateUI(true);
+    this._speakSentence();
+  },
+
+  _speakSentence: function() {
+    if (!this.playing || this.paused) return;
+    if (this.sIdx >= this.sentences.length) {
+      this.playing = false;
+      clearInterval(this.timer);
+      this.updateUI(false);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = '100%';
+      return;
+    }
+    var sentence = this.sentences[this.sIdx];
+    var u = new SpeechSynthesisUtterance(sentence);
+    u.rate   = this.effectiveRate();
+    u.volume = this.vol;
+    if (this.voice) u.voice = this.voice;
+    var self = this;
+    u.onend = function() {
+      if (!self.playing) return;
+      self.sIdx++;
+      if (self.sIdx < self.sentences.length) {
+        self.pauseTimer = setTimeout(function() {
+          self._speakSentence();
+        }, self.SENTENCE_PAUSE_MS);
+      } else {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+        var pb = document.getElementById('pbfill');
+        if (pb) pb.style.width = '100%';
+      }
+    };
+    u.onerror = function(e) {
+      if (e.error !== 'interrupted' && e.error !== 'canceled') {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+      }
+    };
+    this.synth.speak(u);
+  },
+
+  toggle: function() {
+    if (this.playing && !this.paused) {
+      this.synth.pause();
+      clearTimeout(this.pauseTimer);
+      this.paused    = true;
+      this.playing   = false;
+      this.elapsedMs += Date.now() - this.startT;
+      clearInterval(this.timer);
+      this.updateUI(false);
+    } else if (this.paused) {
+      this.synth.resume();
+      this.paused  = false;
+      this.playing = true;
+      this.startT  = Date.now();
+      this.startTimer();
+      this.updateUI(true);
+    } else {
+      var step = LMS.step();
+      if (step && step.audio) this.speak(step.audio);
+      else toast('No narration for this step', 'i');
+    }
+  },
+
+  stop: function() {
+    this.synth.cancel();
+    clearTimeout(this.pauseTimer);
+    clearInterval(this.timer);
+    this.playing   = false;
+    this.paused    = false;
+    this.sentences = [];
+    this.sIdx      = 0;
+    this.elapsedMs = 0;
+    this.updateUI(false);
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = '0%';
+    var pt = document.getElementById('pb-time');
+    if (pt) pt.textContent = '0:00 / 0:00';
+  },
+
+  seek: function(e) {
+    var t = document.querySelector('.pb-track');
+    if (!t) return;
+    var r = t.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    this.elapsedMs = p * this.totalMs;
+    this.startT    = Date.now();
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = (p * 100) + '%';
+  },
+
+  cycleSpeed: function() {
+    this.spIdx = (this.spIdx + 1) % this.speeds.length;
+    this.rate  = this.speeds[this.spIdx];
+    var btn = document.getElementById('spd');
+    if (btn) btn.textContent = this.rate + 'x';
+    if (this.playing || this.paused) { this.stop(); this.toggle(); }
+  },
+
+  startTimer: function() {
+    clearInterval(this.timer);
+    var self = this;
+    this.timer = setInterval(function() {
+      if (!self.playing) return;
+      var elapsed = self.elapsedMs + (Date.now() - self.startT);
+      var p = Math.min(100, (elapsed / self.totalMs) * 100);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = p + '%';
+      var pt = document.getElementById('pb-time');
+      if (pt) pt.textContent = fmt(elapsed / 1000) + ' / ' + fmt(self.totalMs / 1000);
+    }, 200);
+  },
+
+  updateUI: function(on) {
+    var btn  = document.getElementById('audio-btn');
+    var wave = document.getElementById('wave');
+    var lbl  = document.getElementById('ablbl');
+    var pp   = document.getElementById('pplay');
+    if (on) {
+      if (btn)  btn.classList.add('playing');
+      if (wave) wave.classList.add('on');
+      if (lbl)  lbl.textContent = '\u23f8 Pause';
+      if (pp)   pp.textContent  = '\u23f8';
+    } else {
+      if (btn)  btn.classList.remove('playing');
+      if (wave) wave.classList.remove('on');
+      if (lbl)  lbl.textContent = this.paused ? '\u25b6 Resume' : '\u25b6 Narrate';
+      if (pp)   pp.textContent  = '\u25b6';
+    }
+  }
+};
+
+function fmt(s) { var m = Math.floor(s/60); return m + ':' + String(Math.floor(s%60)).padStart(2,'0'); }
+
+// ═══════════════════════════════════════════════════════ STATE
+var S = { m:0, s:0, quizAns:{}, done:{}, cgVal:50 };
+
+function totalSteps() { var t=0; DATA.forEach(function(d){ t+=d.steps.length; }); return t; }
+function doneCount()  { return Object.keys(S.done).length; }
+function globalIdx()  { var i=0; for(var j=0;j<S.m;j++) i+=DATA[j].steps.length; return i+S.s; }
+function totalQuiz()  { var t=0; DATA.forEach(function(d){ d.steps.forEach(function(s){ if(s.type==='quiz')t++; }); }); return t; }
+function quizIdx()    { var t=0; for(var m=0;m<=S.m;m++){ var ms=(m===S.m)?S.s:DATA[m].steps.length-1; for(var si=0;si<=ms;si++) if(DATA[m].steps[si].type==='quiz') t++; } return t; }
+
+// ═══════════════════════════════════════════════════════ CANVAS
+var CX = null;
+
+function initCanvas() { CX = document.getElementById('cnv').getContext('2d'); }
+
+function bg() {
+  var g = CX.createLinearGradient(0,0,760,260);
+  g.addColorStop(0,'#06101C'); g.addColorStop(1,'#0C1E30');
+  CX.fillStyle = g; CX.fillRect(0,0,760,260);
+  CX.strokeStyle = 'rgba(30,127,255,0.05)'; CX.lineWidth = 1;
+  for(var x=0;x<760;x+=38){ CX.beginPath(); CX.moveTo(x,0); CX.lineTo(x,260); CX.stroke(); }
+  for(var y=0;y<260;y+=38){ CX.beginPath(); CX.moveTo(0,y); CX.lineTo(760,y); CX.stroke(); }
+}
+
+function aircraft(x,y,pitch,col) {
+  CX.save(); CX.translate(x,y); CX.rotate(pitch||0);
+  var c = col||'#B8CCE0';
+  CX.fillStyle = c;
+  CX.beginPath(); CX.ellipse(0,0,82,14,0,0,Math.PI*2); CX.fill();
+  CX.beginPath(); CX.moveTo(82,0); CX.quadraticCurveTo(110,0,106,7); CX.lineTo(82,7); CX.fill();
+  CX.fillStyle = '#94B8D4';
+  CX.beginPath(); CX.moveTo(-8,-5); CX.lineTo(-26,-52); CX.lineTo(-18,-52); CX.lineTo(18,-5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-8,5); CX.lineTo(-26,52); CX.lineTo(-18,52); CX.lineTo(18,5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-72,-4); CX.lineTo(-63,-30); CX.lineTo(-50,-4); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,-3); CX.lineTo(-88,-20); CX.lineTo(-82,-20); CX.lineTo(-66,-3); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,3); CX.lineTo(-88,20); CX.lineTo(-82,20); CX.lineTo(-66,3); CX.closePath(); CX.fill();
+  CX.restore();
+}
+
+function arrow(x1,y1,x2,y2,col,lbl,lx,ly) {
+  CX.strokeStyle=col; CX.lineWidth=2.5; CX.fillStyle=col;
+  CX.beginPath(); CX.moveTo(x1,y1); CX.lineTo(x2,y2); CX.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);
+  CX.beginPath(); CX.moveTo(x2,y2);
+  CX.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));
+  CX.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));
+  CX.closePath(); CX.fill();
+  if(lbl){ CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(lbl,lx||x1,ly||y1); }
+}
+
+function drawScene() {
+  bg();
+  var m = S.m, s = S.s;
+  if (m === 0) {
+    aircraft(280,130,0);
+    CX.fillStyle='#162640'; CX.beginPath(); if(CX.roundRect) CX.roundRect(490,55,200,160,10); else CX.rect(490,55,200,160); CX.fill();
+    CX.strokeStyle='rgba(30,127,255,0.3)'; CX.lineWidth=1; CX.stroke();
+    CX.fillStyle='#F5C842'; CX.font='bold 11px Syne,sans-serif'; CX.fillText('MASS & BALANCE DOC',500,78);
+    CX.fillStyle='rgba(255,255,255,0.55)'; CX.font='10px Space Grotesk,sans-serif';
+    ['Operator Prepared','Commander Signed','Legal to Depart','Calculations Done'].forEach(function(t,i){ CX.fillText('✓ '+t,503,100+i*20); });
+    CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('APPROVED FOR DISPATCH',495,192);
+  } else if (m === 1) {
+    if (s === 2) {
+      // Interactive CG
+      var cgX = 210 + (S.cgVal / 100) * 220;
+      aircraft(320,120,(S.cgVal-50)*0.002);
+      CX.fillStyle='rgba(0,214,143,0.1)'; CX.fillRect(230,155,220,22);
+      CX.strokeStyle='#00D68F'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(230,155); CX.lineTo(450,155); CX.stroke();
+      CX.fillStyle='#00D68F'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('< Safe CG Envelope >',268,168);
+      var inSafe = cgX>=230 && cgX<=450;
+      CX.fillStyle = inSafe ? '#F5C842' : '#FF3D3D';
+      CX.beginPath(); CX.arc(cgX,122,10,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',cgX-7,126);
+      arrow(cgX,136,cgX,200,'#FF3D3D','W',cgX+4,172);
+      CX.fillStyle = inSafe ? '#00D68F' : '#FF7070';
+      CX.font='bold 12px Space Grotesk,sans-serif';
+      CX.fillText(cgX<230?'FORWARD LIMIT EXCEEDED':cgX>450?'AFT LIMIT EXCEEDED':'CG WITHIN SAFE ENVELOPE',40,44);
+    } else {
+      aircraft(320,110,0);
+      CX.strokeStyle='#2A4060'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(40,220); CX.lineTo(700,220); CX.stroke();
+      arrow(320,128,320,215,'#FF3D3D','Weight = m x g',328,178);
+      CX.fillStyle='#5AABFF'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('Mass (kg) = constant everywhere',400,100);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Weight (N) = m x g (varies with gravity)',400,118);
+      CX.fillStyle='#F5C842'; CX.beginPath(); CX.arc(320,110,9,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',313,114);
+    }
+  } else if (m === 2) {
+    CX.fillStyle='#182838'; CX.fillRect(0,210,760,50);
+    CX.strokeStyle='#FFAA00'; CX.lineWidth=2; CX.setLineDash([25,18]);
+    CX.beginPath(); CX.moveTo(0,235); CX.lineTo(760,235); CX.stroke(); CX.setLineDash([]);
+    if (s === 0) {
+      aircraft(100,185,0.05);
+      arrow(120,198,640,148,'#FF3D3D','Increased Takeoff Distance',200,168);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(28,28,220,26);
+      CX.strokeStyle='rgba(255,61,61,0.25)'; CX.lineWidth=1; CX.strokeRect(28,28,220,26);
+      CX.fillStyle='#FF7070'; CX.font='bold 12px Space Grotesk,sans-serif'; CX.fillText('MTOM EXCEEDED',36,46);
+    } else {
+      aircraft(320,148,0);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(40,56,145,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Stall Speed (Vs) RISES',44,69);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(550,56,166,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Max Speed (Mmo) FALLS',554,69);
+      CX.fillStyle='rgba(0,214,143,0.12)'; CX.fillRect(190,50,360,28);
+      CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('< SAFE SPEED ENVELOPE NARROWS >',198,68);
+    }
+  } else if (m === 3) {
+    aircraft(310,132,-0.07);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(200,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',193,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far FORWARD',110,104);
+    arrow(450,116,450,174,'#5AABFF','Tail Down Force',458,148);
+    CX.fillStyle='#5AABFF'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('= Extra DRAG = More Fuel',456,190);
+    CX.strokeStyle='rgba(255,61,61,0.6)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(248,75); CX.lineTo(248,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('FWD LIMIT',228,70);
+  } else if (m === 4) {
+    aircraft(310,116,0.13);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(385,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',378,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far AFT',390,108);
+    CX.strokeStyle='#FF3D3D'; CX.lineWidth=2;
+    for(var r=18;r<=44;r+=9){ CX.beginPath(); CX.arc(90,155,r,-0.3,0.85*Math.PI); CX.stroke(); }
+    CX.fillStyle='#FF3D3D'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('FLAT SPIN RISK',42,215);
+    CX.fillStyle='#FF8080'; CX.font='9px Space Grotesk,sans-serif'; CX.fillText('Recovery may be IMPOSSIBLE',38,228);
+    CX.strokeStyle='rgba(255,61,61,0.55)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(378,75); CX.lineTo(378,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('AFT LIMIT',368,70);
+  } else {
+    aircraft(310,116,0);
+    CX.fillStyle='#00D68F'; CX.font='bold 13px Syne,sans-serif'; CX.fillText('Session 6 - Aircraft Weighing Complete',162,46);
+    var rows=[['WEIGHING','4yr individual, 9yr fleet, trigger at 0.5% MLM','#5AABFF'],['TARE','Net = Gross - Tare. Always subtract adaptor mass','#FFD060'],['STD MASSES','Male 88/93, Female 70/75, Child 35 kg','#00FFB0'],['FLEET SIZE','(n+51)/10 for 10+ aircraft','#FFB347'],['LMC','Post-signature change needs formal LMC doc','#FF8080']];
+    rows.forEach(function(row,i){
+      CX.fillStyle='rgba(22,40,64,0.85)'; CX.fillRect(44,160+i*26,660,22);
+      CX.fillStyle=row[2]; CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(row[0],52,175+i*26);
+      CX.fillStyle='rgba(255,255,255,0.62)'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText(row[1],168,175+i*26);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════ RENDER
+function renderBody() {
+  var d = DATA[S.m], step = d.steps[S.s];
+  var el = document.getElementById('body');
+
+  if (step.type === 'lesson') {
+    var h = '<div class="cc">';
+    h += '<h3>' + step.heading + '</h3>';
+    h += '<p>' + step.body + '</p>';
+    if (step.points) {
+      h += '<ul>';
+      step.points.forEach(function(p){ h += '<li>' + p + '</li>'; });
+      h += '</ul>';
+    }
+    if (step.table) {
+      h += '<table><tr><th>Topic</th><th>Key Rule or Procedure</th></tr>';
+      h += '<tr><td><b>Weighing Intervals</b></td><td>Individual mass: every 4 years. Fleet mass: every 9 years. Triggered early if DOW changes by 0.5% MLM or CG by 0.5% MAC.</td></tr>';
+      h += '<tr><td><b>Tare Weight</b></td><td>Net mass = Gross scale reading - Tare (adaptor/chock mass). Must always be subtracted.</td></tr>';
+      h += '<tr><td><b>Standard Pax Masses</b></td><td>Summer: Male 88 kg, Female 70 kg, Child 35 kg. Winter: Male 93 kg, Female 75 kg.</td></tr>';
+      h += '<tr><td><b>Fleet Sample Size</b></td><td>2-3 aircraft: all. 4-9: (n+3)/2. 10+: (n+51)/10 rounded.</td></tr>';
+      h += '<tr><td><b>LMC</b></td><td>Any post-signature load change requires a Last Minute Change document. No verbal changes.</td></tr>';
+      h += '</table>';
+    }
+    if (step.callout) {
+      var cls = step.callout.type === 'warn' ? 'cal warn' : step.callout.type === 'ok' ? 'cal ok' : 'cal';
+      h += '<div class="' + cls + '">' + step.callout.text + '</div>';
+    }
+    h += '</div>';
+    el.innerHTML = h;
+  } else if (step.type === 'interactive') {
+    var h2 = '<div class="cc">';
+    h2 += '<h3>' + step.heading + '</h3>';
+    h2 += '<p>' + step.body + '</p>';
+    h2 += '</div>';
+    h2 += '<div class="ic">';
+    h2 += '<div class="ic-lbl">Move Cargo Load (Forward left, Aft right):</div>';
+    h2 += '<input type="range" class="ic-range" id="cgr" min="0" max="100" value="' + S.cgVal + '" oninput="moveCG(this.value)">';
+    h2 += '<div class="ic-val" id="cgv">CG Position: Centre (50%) - Within Envelope</div>';
+    h2 += '</div>';
+    el.innerHTML = h2;
+  } else if (step.type === 'quiz') {
+    var key = S.m + '-' + S.s;
+    var prev = S.quizAns[key];
+    var qi = quizIdx();
+    var h3 = '<div class="qc">';
+    h3 += '<div class="ql">Knowledge Check</div>';
+    h3 += '<div class="qn">Question ' + qi + ' of ' + totalQuiz() + '</div>';
+    h3 += '<div class="qq">' + step.q + '</div>';
+    h3 += '<div class="opts">';
+    step.opts.forEach(function(opt, i) {
+      var cls = '';
+      if (prev !== undefined) {
+        if (i === step.ans) cls = ' correct';
+        else if (i === prev && i !== step.ans) cls = ' wrong';
+      }
+      var dis = prev !== undefined ? 'disabled' : '';
+      h3 += '<button class="opt' + cls + '" ' + dis + ' onclick="answer(' + i + ')">';
+      h3 += '<span class="ol">' + ['A','B','C','D'][i] + '</span>';
+      h3 += '<span class="ot">' + opt + '</span></button>';
+    });
+    h3 += '</div>';
+    if (prev !== undefined) {
+      var ok = (prev === step.ans);
+      h3 += '<div class="qfb ' + (ok ? 'ok' : 'bad') + ' show">' + (ok ? '✅ Correct! ' : '❌ Incorrect. ') + step.expl + '</div>';
+    }
+    h3 += '</div>';
+    el.innerHTML = h3;
+  }
+}
+
+function renderSidebar() {
+  var html = '';
+  DATA.forEach(function(d, mi) {
+    var isActive = mi === S.m;
+    var allDone = d.steps.every(function(s,si){ return S.done[mi+'-'+si]; });
+    var cls = isActive ? 'active' : allDone ? 'done' : '';
+    html += '<button class="mb ' + cls + '" onclick="LMS.jumpMod(' + mi + ')">';
+    html += '<span class="mi">' + d.icon + '</span>';
+    html += '<span class="ml">' + d.title + '</span>';
+    html += '<span class="mc">' + (allDone ? '✅' : isActive ? '▶' : '○') + '</span>';
+    html += '</button>';
+    html += '<div class="sub-steps ' + (isActive ? 'open' : '') + '">';
+    d.steps.forEach(function(step, si) {
+      var isCur = isActive && si === S.s;
+      var isDone = S.done[mi+'-'+si];
+      var sc = isCur ? 'cur' : isDone ? 'done2' : '';
+      var ico = step.type === 'quiz' ? '✏️' : step.type === 'interactive' ? '🎛' : '📖';
+      var lbl = step.type === 'quiz' ? 'Quiz' : step.type === 'interactive' ? 'Interactive' : (step.heading || 'Lesson');
+      html += '<div class="ss ' + sc + '" onclick="LMS.jumpStep(' + mi + ',' + si + ')">';
+      html += '<div class="sd"></div><span>' + ico + ' ' + lbl.substring(0,28) + '</span></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('mlist').innerHTML = html;
+}
+
+function renderHeader() {
+  var d = DATA[S.m];
+  document.getElementById('btag').textContent = 'Module ' + (S.m+1) + ' of ' + DATA.length;
+  document.getElementById('btitle').textContent = d.title;
+  document.getElementById('bsub').textContent = d.sub;
+  document.getElementById('bmeta').textContent = d.steps.length + ' steps';
+  document.getElementById('spill').textContent = 'Step ' + (S.s+1) + '/' + d.steps.length;
+  document.getElementById('navinfo').textContent = 'Step ' + (globalIdx()+1) + ' of ' + totalSteps() + '  |  Module ' + (S.m+1) + '/' + DATA.length;
+  document.getElementById('bprev').disabled = (S.m === 0 && S.s === 0);
+  var isLast = S.m === DATA.length-1 && S.s === DATA[S.m].steps.length-1;
+  document.getElementById('bnext').textContent = isLast ? 'Finish Course' : 'Next →';
+  var pct = Math.round((doneCount() / totalSteps()) * 100);
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('pct').textContent = pct + '%';
+}
+
+function renderOverlay() {
+  var d = DATA[S.m];
+  document.getElementById('ovnum').textContent = 'MODULE ' + (S.m+1) + ' OF ' + DATA.length;
+  document.getElementById('ovtitle').textContent = d.title;
+  document.getElementById('ovsub').textContent = d.sub;
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function moveCG(val) {
+  S.cgVal = parseInt(val);
+  var lbl = document.getElementById('cgv');
+  if (!lbl) return;
+  var p = S.cgVal;
+  var msg = p < 30 ? 'FORWARD LIMIT EXCEEDED - Dangerous!' : p > 70 ? 'AFT LIMIT EXCEEDED - Dangerous!' : 'CG Position: ' + (p<45?'Forward-Centre':p>55?'Aft-Centre':'Centre') + ' (' + p + '%) - Within Envelope';
+  lbl.textContent = msg;
+  lbl.style.color = (p<30||p>70) ? '#FF7070' : '#00FFB0';
+  drawScene();
+}
+
+function answer(idx) {
+  var key = S.m + '-' + S.s;
+  if (S.quizAns[key] !== undefined) return;
+  S.quizAns[key] = idx;
+  renderBody();
+}
+
+function showFinalScore() {
+  TTS.stop();
+  var correct=0, total=0, details=[];
+  DATA.forEach(function(d,mi){
+    d.steps.forEach(function(step,si){
+      if(step.type!=='quiz') return;
+      total++;
+      var ans = S.quizAns[mi+'-'+si];
+      var ok = ans === step.ans;
+      if(ok) correct++;
+      details.push({q:step.q, ok:ok});
+    });
+  });
+  var pct = total>0 ? Math.round((correct/total)*100) : 0;
+  var pass = pct >= 75;
+  var grade = pct>=90?'A+':pct>=80?'A':pct>=70?'B':pct>=60?'C':'F';
+  var col = pass ? '#00D68F' : '#FF3D3D';
+
+  var h = '<div class="scard">';
+  h += '<div class="sring" style="border-color:' + col + ';color:' + col + '">' + pct + '%</div>';
+  h += '<div class="sgrd" style="color:' + col + '">' + (pass?'✅ PASS':'❌ FAIL') + ' — Grade ' + grade + '</div>';
+  h += '<p class="smsg">' + correct + ' of ' + total + ' questions correct. ' + (pass?'Excellent work — you have demonstrated competency in Aircraft Mass and Balance fundamentals.':'Pass mark is 75%. Review the modules and retake the course to improve your score.') + '</p>';
+  h += '<div style="display:flex;gap:10px;justify-content:center"><button class="bn bn2" onclick="LMS.restart()">Restart Course</button></div></div>';
+  h += '<div class="rgrid">';
+  details.forEach(function(d){
+    h += '<div class="ritem"><div class="rq">' + d.q + '</div>';
+    h += '<span class="tg ' + (d.ok?'tg-g':'tg-r') + '">' + (d.ok?'Correct':'Incorrect') + '</span></div>';
+  });
+  h += '</div>';
+  document.getElementById('body').innerHTML = h;
+  document.getElementById('bnext').disabled = true;
+
+  if (pass) {
+    var cert = document.getElementById('cert');
+    cert.style.display = 'block';
+    document.getElementById('cdt').textContent = 'Completed: ' + new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  }
+}
+
+function toast(msg, icon) {
+  var el = document.getElementById('toast');
+  el.innerHTML = '<span>' + (icon||'ℹ️') + '</span><span>' + msg + '</span>';
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+
+// ═══════════════════════════════════════════════════════ LMS CONTROLLER
+var LMS = {
+  step: function() { return DATA[S.m].steps[S.s]; },
+
+  load: function(showOverlay) {
+    TTS.stop();
+    S.done[S.m+'-'+S.s] = true;
+    renderHeader();
+    renderSidebar();
+    drawScene();
+    if (showOverlay) {
+      renderOverlay();
+    } else {
+      document.getElementById('overlay').classList.add('hidden');
+      renderBody();
+      // Auto-narrate after short delay
+      setTimeout(function(){
+        var step = LMS.step();
+        if (step && step.audio) TTS.speak(step.audio);
+      }, 400);
+    }
+  },
+
+  start: function() {
+    document.getElementById('overlay').classList.add('hidden');
+    renderBody();
+    setTimeout(function(){
+      var step = LMS.step();
+      if (step && step.audio) TTS.speak(step.audio);
+    }, 300);
+  },
+
+  next: function() {
+    var d = DATA[S.m];
+    if (S.s < d.steps.length - 1) {
+      S.s++;
+      this.load(false);
+    } else if (S.m < DATA.length - 1) {
+      S.m++; S.s = 0;
+      this.load(true);
+    } else {
+      showFinalScore();
+    }
+  },
+
+  prev: function() {
+    if (S.s > 0) { S.s--; this.load(false); }
+    else if (S.m > 0) { S.m--; S.s = DATA[S.m].steps.length-1; this.load(false); }
+  },
+
+  jumpMod: function(mi) { S.m=mi; S.s=0; this.load(true); },
+  jumpStep: function(mi,si) { S.m=mi; S.s=si; this.load(false); },
+
+  restart: function() {
+    S.m=0; S.s=0; S.quizAns={}; S.done={}; S.cgVal=50;
+    document.getElementById('cert').style.display='none';
+    document.getElementById('bnext').disabled=false;
+    this.load(true);
+  }
+};
+
+// ═══════════════════════════════════════════════════════ INIT
+window.addEventListener('DOMContentLoaded', function() {
+  initCanvas();
+  TTS.init();
+  LMS.load(true);
+});
+
+// ═══════════════════════════════════════════════════════ FLASHCARD ENGINE
+var FC = (function() {
+  var cards = [];
+  var idx = 0;
+  var flipped = false;
+  var marks = { easy:0, skip:0, hard:0 };
+  var filterMod = -1; // -1 = all
+
+  // Build cards from all quiz steps in DATA
+  function buildCards(modFilter) {
+    cards = [];
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(step) {
+        if (step.type !== 'quiz') return;
+        cards.push({
+          q:    step.q,
+          a:    step.opts[step.ans],
+          expl: step.expl,
+          mod:  mi,
+          modTitle: d.title,
+          icon: d.icon
+        });
+      });
+    });
+  }
+
+  function render() {
+    var card = cards[idx];
+    if (!card) {
+      var qEl = document.getElementById('fc-qtext');
+      if (qEl) qEl.textContent = 'No cards for this selection.';
+      return;
+    }
+    var pct = cards.length > 0 ? Math.round(((idx+1)/cards.length)*100) : 0;
+
+    var qEl   = document.getElementById('fc-qtext');
+    var aEl   = document.getElementById('fc-atext');
+    var exEl  = document.getElementById('fc-expl');
+    var modEl = document.getElementById('fc-modtag');
+    var ctrEl = document.getElementById('fc-ctr');
+    var pf1   = document.getElementById('fc-pfill');
+    var pf2   = document.getElementById('fc-pfill2');
+
+    if (qEl)   qEl.textContent   = card.q;
+    if (aEl)   aEl.textContent   = card.a;
+    if (exEl)  exEl.textContent  = card.expl;
+    if (modEl) modEl.textContent = card.icon + ' Module ' + (card.mod+1) + ' — ' + card.modTitle;
+    if (ctrEl) ctrEl.textContent = (idx+1) + ' / ' + cards.length;
+    if (pf1)   pf1.style.width   = pct + '%';
+    if (pf2)   pf2.style.width   = pct + '%';
+
+    // Reset reveal state
+    var wrap = document.getElementById('fc-card');
+    var rb   = document.getElementById('fc-reveal-btn');
+    var bb   = document.getElementById('fc-back-btn');
+    if (wrap) wrap.classList.remove('revealed');
+    if (rb)   rb.style.display = '';
+    if (bb)   bb.style.display = 'none';
+    flipped = false;
+  }
+
+  function updateStats() {
+    var eEl = document.getElementById('fc-easy');
+    var sEl = document.getElementById('fc-skip');
+    var hEl = document.getElementById('fc-hard');
+    if (eEl) eEl.textContent = marks.easy;
+    if (sEl) sEl.textContent = marks.skip;
+    if (hEl) hEl.textContent = marks.hard;
+  }
+
+  function renderFilters() {
+    var el = document.getElementById('fc-filters');
+    if (!el) return;
+    var html = '<button class="fc-chip' + (filterMod < 0 ? ' sel' : '') + '" onclick="FC.filter(-1)">All (' + getTotalCards(-1) + ')</button>';
+    DATA.forEach(function(d, mi) {
+      var cnt = getTotalCards(mi);
+      if (cnt === 0) return;
+      html += '<button class="fc-chip' + (filterMod === mi ? ' sel' : '') + '" onclick="FC.filter(' + mi + ')">' + d.icon + ' Module ' + (mi+1) + ' (' + cnt + ')</button>';
+    });
+    el.innerHTML = html;
+  }
+
+  function getTotalCards(modFilter) {
+    var t = 0;
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(s){ if(s.type==='quiz') t++; });
+    });
+    return t;
+  }
+
+  return {
+    open: function() {
+      // Hide main lesson content, show flashcard panel
+      document.getElementById('band').style.display   = 'none';
+      document.getElementById('cv-wrap').style.display = 'none';
+      document.getElementById('cs').style.display      = 'none';
+      document.getElementById('fnav').style.display    = 'none';
+      document.getElementById('cert').style.display    = 'none';
+      document.getElementById('fc-panel').classList.add('open');
+      // Scroll fc-panel to top immediately
+      var fp = document.getElementById('fc-panel');
+      if (fp) fp.scrollTop = 0;
+      window.scrollTo(0, 0);
+      // Mark sidebar button active
+      document.getElementById('fc-sb-btn').classList.add('active');
+
+      marks = { easy:0, skip:0, hard:0 };
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      renderFilters();
+      render();
+      updateStats();
+
+      // Keyboard handler
+      document.removeEventListener('keydown', FC._keyHandler);
+      document.addEventListener('keydown', FC._keyHandler);
+    },
+
+    close: function() {
+      document.getElementById('band').style.display   = '';
+      document.getElementById('cv-wrap').style.display = '';
+      document.getElementById('cs').style.display      = '';
+      document.getElementById('fnav').style.display    = '';
+      document.getElementById('fc-panel').classList.remove('open');
+      document.getElementById('fc-sb-btn').classList.remove('active');
+      document.removeEventListener('keydown', FC._keyHandler);
+    },
+
+    filter: function(modFilter) {
+      filterMod = modFilter;
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      marks = { easy:0, skip:0, hard:0 };
+      renderFilters();
+      render();
+      updateStats();
+    },
+
+    flip: function() {
+      flipped = !flipped;
+      var wrap = document.getElementById('fc-card');
+      var rb   = document.getElementById('fc-reveal-btn');
+      var bb   = document.getElementById('fc-back-btn');
+      if (wrap) wrap.classList.toggle('revealed', flipped);
+      if (rb)   rb.style.display = flipped ? 'none' : '';
+      if (bb)   bb.style.display = flipped ? '' : 'none';
+    },
+
+    next: function() {
+      if (idx < cards.length - 1) { idx++; render(); }
+      else { toast('End of deck! Great work 🎉', '✅'); }
+    },
+
+    prev: function() {
+      if (idx > 0) { idx--; render(); }
+    },
+
+    rate: function(type) {
+      marks[type]++;
+      updateStats();
+      this.next();
+    },
+
+    _keyHandler: function(e) {
+      var panel = document.getElementById('fc-panel');
+      if (!panel || !panel.classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === 'l') FC.next();
+      else if (e.key === 'ArrowLeft' || e.key === 'j') FC.prev();
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); FC.flip(); }
+      else if (e.key === '1') FC.rate('easy');
+      else if (e.key === '2') FC.rate('skip');
+      else if (e.key === '3') FC.rate('hard');
+    }
+  };
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aircraft Mass & Balance — Session 8 CBT</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#07111C;--ink2:#0E1D2C;--ink3:#16293C;
+  --sky:#1E7FFF;--sky2:#5AABFF;--sky3:#C0DCFF;
+  --green:#00D68F;--amber:#FFAA00;--red:#FF3D3D;--gold:#F5C842;
+  --border:rgba(255,255,255,0.08);--card:rgba(255,255,255,0.04);
+  --fh:"Syne",sans-serif;--fb:"Nunito",sans-serif;--fm:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:var(--fb);background:var(--ink);color:rgba(255,255,255,0.88);min-height:100vh}
+button{font-family:var(--fb);cursor:pointer;border:none;outline:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--ink2)}::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:2px}
+
+/* HEADER */
+#hdr{height:58px;background:var(--ink2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.hdr-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.hdr-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--sky),#7B4DFF);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.hdr-title{font-family:var(--fh);font-size:1rem;font-weight:800;line-height:1}
+.hdr-sub{font-size:0.6rem;color:rgba(255,255,255,0.72);letter-spacing:0.1em;text-transform:uppercase}
+.hdr-prog{flex:1;max-width:340px;margin:0 20px}
+.hdr-prog-lbl{font-size:0.68rem;color:rgba(255,255,255,0.72);margin-bottom:4px;display:flex;justify-content:space-between}
+.prog-bg{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .5s ease;width:0%}
+#audio-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(30,127,255,0.12);border:1px solid rgba(30,127,255,0.25);border-radius:8px;color:var(--sky2);font-size:0.78rem;font-weight:600;transition:all .2s}
+#audio-btn:hover{background:rgba(30,127,255,0.2)}
+#audio-btn.playing{background:rgba(30,127,255,0.22);border-color:var(--sky);box-shadow:0 0 10px rgba(30,127,255,0.25)}
+.wave{display:flex;gap:2px;align-items:center;height:12px}
+.wave span{width:2px;border-radius:1px;background:var(--sky2);height:3px}
+.wave.on span{animation:wv .7s ease-in-out infinite}
+.wave.on span:nth-child(2){animation-delay:.15s}.wave.on span:nth-child(3){animation-delay:.3s}.wave.on span:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:3px}50%{height:12px}}
+
+/* LAYOUT */
+#layout{display:grid;grid-template-columns:252px 1fr;min-height:calc(100vh - 58px)}
+
+/* SIDEBAR */
+#sb{background:var(--ink2);border-right:1px solid var(--border);padding:16px 10px;overflow-y:auto;height:calc(100vh - 58px);position:sticky;top:58px}
+.sb-lbl{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.65);font-weight:700;padding:0 8px 8px}
+.mb{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;background:none;color:rgba(255,255,255,0.8);font-size:0.85rem;font-weight:500;text-align:left;transition:all .15s;margin-bottom:2px;border:1px solid transparent}
+.mb:hover{background:var(--card);color:rgba(255,255,255,0.85)}
+.mb.active{background:rgba(30,127,255,0.1);border-color:rgba(30,127,255,0.22);color:var(--sky2);font-weight:600}
+.mb.done{color:var(--green)}
+.mi{font-size:.95rem;width:20px;text-align:center;flex-shrink:0}
+.ml{flex:1;line-height:1.25}
+.mc{font-size:.75rem;flex-shrink:0}
+.sub-steps{padding:4px 6px 4px 36px;display:none}
+.sub-steps.open{display:block}
+.ss{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:0.75rem;color:rgba(255,255,255,0.65);cursor:pointer;transition:color .15s}
+.ss:hover{color:rgba(255,255,255,0.7)}
+.ss.cur{color:var(--sky2)}
+.ss.done2{color:var(--green)}
+.sd{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.18);flex-shrink:0}
+.ss.cur .sd{background:var(--sky);box-shadow:0 0 5px var(--sky)}
+.ss.done2 .sd{background:var(--green)}
+
+/* MAIN */
+#main{display:flex;flex-direction:column}
+
+/* LESSON BAND */
+#band{background:#0D2140;border-left:5px solid var(--sky);border-bottom:2px solid rgba(30,127,255,0.35);padding:20px 32px;display:flex;align-items:center;justify-content:space-between}
+.band-tag{display:inline-flex;align-items:center;background:rgba(30,127,255,0.28);border:1.5px solid var(--sky);border-radius:999px;padding:4px 14px;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#FFFFFF;margin-bottom:10px}
+.band-title{font-family:var(--fh);font-size:1.55rem;font-weight:800;margin-bottom:6px;color:#FFFFFF;letter-spacing:-0.01em}
+.band-sub{font-size:0.94rem;color:#C8E0FF;font-weight:500;line-height:1.5}
+.band-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.band-meta{font-size:0.8rem;color:#A0BEDE;display:flex;align-items:center;gap:12px}
+.step-pill{font-family:var(--fm);font-size:0.78rem;background:rgba(30,127,255,0.2);border:1px solid rgba(30,127,255,0.4);border-radius:999px;padding:4px 12px;color:#FFFFFF}
+
+/* CANVAS */
+#cv-wrap{padding:24px 32px 0}
+#cw{background:var(--ink2);border:1px solid var(--border);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+canvas{display:block;width:100%;height:auto}
+/* Chapter overlay */
+#overlay{position:absolute;inset:0;background:rgba(7,17,28,0.88);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;transition:opacity .4s}
+#overlay.hidden{opacity:0;pointer-events:none}
+.ov-num{font-family:var(--fm);font-size:0.68rem;color:var(--sky2);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+.ov-title{font-family:var(--fh);font-size:1.8rem;font-weight:800;margin-bottom:6px}
+.ov-sub{font-size:0.92rem;color:rgba(255,255,255,0.82);margin-bottom:22px}
+.ov-btn{padding:12px 28px;background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;border:none;border-radius:12px;font-size:0.95rem;font-weight:800;font-family:var(--fh);cursor:pointer;box-shadow:0 5px 20px rgba(30,127,255,0.4);transition:all .2s}
+.ov-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,0.5)}
+/* Playbar */
+#pb{background:var(--ink3);border-top:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:12px}
+#pplay{width:36px;height:36px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem;flex-shrink:0;box-shadow:0 3px 12px rgba(30,127,255,0.35);transition:all .18s}
+#pplay:hover{transform:scale(1.08)}
+.pb-track{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;cursor:pointer;overflow:hidden}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);border-radius:2px;transition:width .2s linear;width:0%}
+#pb-time{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.68);min-width:65px;text-align:right}
+#spd{padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.75);cursor:pointer;transition:all .15s}
+#spd:hover{border-color:var(--sky);color:var(--sky2)}
+
+/* CONTENT */
+#cs{padding:22px 32px;flex:1}
+.cc{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+@keyframes fs{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cc h3{font-family:var(--fh);font-size:1.2rem;font-weight:800;color:#7DD3FF;margin-bottom:12px}
+.cc p{font-size:.94rem;line-height:1.8;color:rgba(255,255,255,0.92);margin-bottom:10px}
+.cc ul{padding-left:18px;margin-bottom:10px}
+.cc li{font-size:.92rem;line-height:1.75;color:rgba(255,255,255,0.90);margin-bottom:6px}
+.cc b{color:#FFFFFF;font-weight:700}
+.cc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
+.cc th{background:rgba(30,127,255,0.18);padding:9px 12px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,0.85);border-bottom:1px solid var(--border)}
+.cc td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.90)}
+.cal{border-left:4px solid var(--sky);background:rgba(30,127,255,0.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:14px 0;font-size:.92rem;color:rgba(255,255,255,0.95);line-height:1.7}
+.cal.warn{border-left-color:var(--red);background:rgba(255,61,61,0.07)}
+.cal.ok{border-left-color:var(--green);background:rgba(0,214,143,0.07)}
+.ic{background:var(--ink2);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-top:14px}
+.ic-lbl{font-size:.84rem;font-weight:600;color:rgba(255,255,255,0.85);margin-bottom:8px}
+.ic-range{width:100%;height:5px;accent-color:var(--sky);cursor:pointer}
+.ic-val{font-family:var(--fm);font-size:.72rem;color:var(--sky2);margin-top:5px}
+
+/* QUIZ */
+.qc{background:linear-gradient(135deg,rgba(30,127,255,0.09),rgba(123,77,255,0.07));border:1px solid rgba(30,127,255,0.18);border-radius:18px;padding:24px 28px;margin-bottom:18px;animation:fs .3s ease}
+.ql{display:inline-flex;align-items:center;background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.22);border-radius:999px;padding:2px 10px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:12px}
+.qq{font-family:var(--fh);font-size:1.05rem;font-weight:800;line-height:1.45;color:#fff;margin-bottom:18px}
+.qn{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.70);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;background:rgba(255,255,255,0.03);border:1.5px solid rgba(255,255,255,0.09);border-radius:12px;cursor:pointer;text-align:left;font-family:var(--fb);transition:all .16s}
+.opt:hover:not([disabled]){border-color:var(--sky);background:rgba(30,127,255,0.09)}
+.ol{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:.78rem;font-weight:700;flex-shrink:0;color:rgba(255,255,255,0.85);transition:all .16s}
+.opt:hover:not([disabled]) .ol{background:var(--sky);border-color:var(--sky);color:#fff}
+.ot{font-size:.92rem;line-height:1.55;color:rgba(255,255,255,0.95);padding-top:1px}
+.opt.correct{border-color:var(--green);background:rgba(0,214,143,0.09)}
+.opt.correct .ol{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:rgba(255,61,61,0.07)}
+.opt.wrong .ol{background:var(--red);border-color:var(--red);color:#fff}
+.opt[disabled]{cursor:not-allowed;opacity:.78}
+.qfb{padding:12px 15px;border-radius:10px;font-size:.86rem;line-height:1.6;font-weight:500;display:none;animation:fs .3s ease}
+.qfb.show{display:block}
+.qfb.ok{background:rgba(0,214,143,0.1);border:1px solid rgba(0,214,143,0.22);color:#00FFB0}
+.qfb.bad{background:rgba(255,61,61,0.08);border:1px solid rgba(255,61,61,0.2);color:#FF8080}
+
+/* FOOTER NAV */
+#fnav{padding:16px 32px;background:var(--ink2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;bottom:0}
+.bn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:12px;font-size:.86rem;font-weight:700}
+.bp{background:var(--card);border:1px solid var(--border);color:rgba(255,255,255,0.6)}
+.bp:hover:not([disabled]){background:rgba(255,255,255,0.08);color:#fff}
+.bp[disabled]{opacity:.3;cursor:not-allowed}
+.bn2{background:linear-gradient(135deg,var(--sky),#0055CC);color:#fff;box-shadow:0 4px 14px rgba(30,127,255,0.38)}
+.bn2:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(30,127,255,0.48)}
+.bn2[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.nav-info{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.72);text-align:center}
+
+/* SCORE */
+.scard{background:var(--ink2);border:1px solid var(--border);border-radius:18px;padding:36px;text-align:center;margin-bottom:20px}
+.sring{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:2rem;font-weight:800;border:5px solid}
+.sgrd{font-family:var(--fh);font-size:1.5rem;font-weight:800;margin-bottom:5px}
+.smsg{font-size:.92rem;color:rgba(255,255,255,0.82);max-width:380px;margin:0 auto 18px;line-height:1.6}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
+.ritem{background:var(--card);border-radius:10px;padding:12px 14px;border:1px solid var(--border);text-align:left}
+.rq{font-size:.8rem;font-weight:600;margin-bottom:5px;color:rgba(255,255,255,0.82);line-height:1.35}
+
+/* CERT */
+#cert{background:linear-gradient(135deg,#08172A,#102040,#08172A);border:2px solid var(--gold);border-radius:20px;padding:44px;text-align:center;margin:20px 32px;display:none;animation:fs .5s ease;position:relative;overflow:hidden}
+#cert::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(245,200,66,0.07) 0%,transparent 60%);pointer-events:none}
+.ct{font-family:var(--fm);font-size:.72rem;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);margin-bottom:10px}
+.ch{font-family:var(--fh);font-size:1.8rem;font-weight:800;color:#fff;margin-bottom:6px}
+.csub{font-size:.86rem;color:rgba(255,255,255,0.48);margin-bottom:16px}
+.cname{font-family:var(--fh);font-size:1.2rem;font-weight:700;color:var(--gold);margin-bottom:5px}
+.cdt{font-family:var(--fm);font-size:.72rem;color:rgba(255,255,255,0.38);margin-bottom:24px}
+.cseal{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#C89010);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 18px;box-shadow:0 0 24px rgba(245,200,66,0.35)}
+
+/* tag */
+.tg{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tg-g{background:rgba(0,214,143,0.1);color:#00FFB0}
+.tg-r{background:rgba(255,61,61,0.09);color:#FF8080}
+
+/* toast */
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ink2);border:1px solid var(--border);border-radius:10px;padding:9px 14px;font-size:.8rem;color:rgba(255,255,255,0.78);box-shadow:0 4px 18px rgba(0,0,0,0.4);z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:280px}
+#toast.show{opacity:1}
+
+/* ═══ FLASHCARD PANEL ════════════════════════════════════════════════════ */
+#fc-panel {
+  display: none;
+  padding: 28px 32px;
+  flex-direction: column;
+  align-items: center;
+  /* Overlay the entire main column */
+  position: fixed;
+  top: 58px;          /* below the header */
+  left: 252px;        /* after the sidebar */
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  background: var(--ink);
+  z-index: 90;
+}
+#fc-panel.open { display: flex; }
+
+/* Card container */
+.fc-wrap {
+  width: 100%;
+  max-width: 740px;
+  min-height: 420px;
+  border-radius: 24px;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 12px 44px rgba(0,0,0,0.55);
+  transition: transform .18s ease, box-shadow .18s ease;
+  margin-bottom: 20px;
+}
+.fc-wrap:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 56px rgba(30,127,255,0.22), 0 0 0 1.5px rgba(30,127,255,0.3);
+}
+
+/* Question face */
+.fc-front {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0D1B3E 0%,#1A2B52 50%,#0D1B2A 100%);
+  border: 1px solid rgba(30,127,255,0.25);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  transition: opacity .32s ease, transform .36s cubic-bezier(.4,0,.2,1);
+}
+.fc-front::before {
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:250px;height:250px;
+  background:radial-gradient(circle,rgba(30,127,255,0.16) 0%,transparent 70%);
+  pointer-events:none;
+}
+.fc-front::after {
+  content:'';position:absolute;bottom:-60px;left:-60px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(123,77,255,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Answer face */
+.fc-back {
+  min-height: 420px;
+  padding: 44px 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(160deg,#0B2545 0%,#163B6E 40%,#1B1E3D 100%);
+  border: 1px solid rgba(0,214,143,0.35);
+  border-radius: 24px;
+  position: absolute; inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  transition: opacity .34s ease, transform .38s cubic-bezier(.34,1.4,.64,1);
+  pointer-events: none;
+}
+.fc-back::before {
+  content:'';position:absolute;top:-60px;left:-60px;
+  width:220px;height:220px;
+  background:radial-gradient(circle,rgba(0,214,143,0.13) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Revealed state */
+.fc-wrap.revealed .fc-front { opacity:0; transform:translateY(-18px) scale(.97); pointer-events:none; }
+.fc-wrap.revealed .fc-back  { opacity:1; transform:translateY(0) scale(1); pointer-events:all; }
+
+/* Text inside cards */
+.fc-badge {
+  display:inline-flex;align-items:center;gap:6px;padding:3px 12px;
+  border-radius:999px;font-size:0.66rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;margin-bottom:20px;z-index:1;
+}
+.fc-badge.q  { color:#7EB6FF;border:1px solid rgba(126,182,255,.3);background:rgba(30,127,255,.1); }
+.fc-badge.a  { color:#00FFB0;border:1px solid rgba(0,255,176,.3);background:rgba(0,214,143,.1); }
+.fc-badge.easy   { color:#00FFB0;border:1px solid rgba(0,255,176,.28);background:rgba(0,214,143,.08); }
+.fc-badge.medium { color:#FFD060;border:1px solid rgba(255,208,96,.28);background:rgba(255,170,0,.08); }
+.fc-badge.hard   { color:#FF8080;border:1px solid rgba(255,128,128,.28);background:rgba(255,61,61,.08); }
+
+.fc-module-tag {
+  display:inline-flex;align-items:center;padding:5px 14px;
+  border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);font-size:0.72rem;
+  font-weight:600;color:rgba(255,255,255,.48);margin-bottom:16px;z-index:1;
+}
+.fc-q {color:#FFFFFF;
+  font-family:var(--fh);font-size:1.75rem;font-weight:800;
+  line-height:1.35;color:#fff;z-index:1;max-width:620px;
+}
+.fc-a {
+  font-family:var(--fb);font-size:1.45rem;font-weight:700;
+  line-height:1.5;color:#D8FFEE;z-index:1;max-width:620px;margin-bottom:10px;
+}
+.fc-expl {
+  font-size:.9rem;line-height:1.65;color:rgba(200,240,220,.65);
+  margin-top:12px;z-index:1;max-width:580px;font-style:italic;
+}
+.fc-hint {
+  position:absolute;bottom:18px;font-size:.68rem;
+  color:rgba(255,255,255,.2);letter-spacing:.05em;z-index:1;
+}
+.fc-prog-bar {
+  position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:rgba(255,255,255,.05);border-radius:0 0 24px 24px;overflow:hidden;z-index:2;
+}
+.fc-prog-fill {
+  height:100%;background:linear-gradient(90deg,var(--sky),#7B4DFF);
+  transition:width .4s ease;
+}
+
+/* Reveal button row */
+.fc-reveal-row {
+  display:flex;justify-content:center;margin-bottom:16px;gap:10px;
+}
+#fc-reveal-btn {
+  padding:13px 34px;background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;border-radius:14px;font-size:1rem;font-weight:800;
+  font-family:var(--fh);cursor:pointer;
+  box-shadow:0 5px 20px rgba(30,127,255,.4);transition:all .2s;
+}
+#fc-reveal-btn:hover { transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,127,255,.5); }
+#fc-back-btn {
+  padding:13px 34px;background:var(--card);border:1px solid var(--border);
+  color:rgba(255,255,255,.65);border-radius:14px;font-size:1rem;font-weight:700;
+  font-family:var(--fb);cursor:pointer;transition:all .2s;display:none;
+}
+#fc-back-btn:hover { background:rgba(255,255,255,.08);color:#fff; }
+
+/* Nav row */
+.fc-nav {
+  display:flex;align-items:center;gap:10px;width:100%;max-width:740px;margin-bottom:16px;
+}
+.fc-prev {
+  background:none;border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.55);
+  font-size:.95rem;font-weight:600;font-family:var(--fb);cursor:pointer;
+  padding:13px 22px;border-radius:13px;transition:all .16s;flex-shrink:0;
+}
+.fc-prev:hover { background:rgba(255,255,255,.07);color:#fff; }
+.fc-next {
+  flex:1;padding:14px 24px;border-radius:14px;font-size:1.05rem;font-weight:800;
+  font-family:var(--fh);background:linear-gradient(135deg,var(--sky),#0055CC);
+  color:#fff;border:none;cursor:pointer;text-align:center;
+  box-shadow:0 5px 20px rgba(30,127,255,.38);transition:all .2s;
+}
+.fc-next:hover { transform:translateY(-2px);box-shadow:0 8px 26px rgba(30,127,255,.48); }
+.fc-counter {
+  font-family:var(--fm);font-size:.88rem;font-weight:700;
+  color:rgba(255,255,255,.42);min-width:68px;text-align:center;flex-shrink:0;
+}
+
+/* Rating row */
+.fc-rate-row { display:flex;gap:10px;justify-content:center;margin-bottom:18px;flex-wrap:wrap; }
+.fc-rbtn {
+  display:flex;align-items:center;gap:7px;padding:11px 24px;border-radius:14px;
+  font-size:.95rem;font-weight:700;cursor:pointer;border:1.5px solid;
+  transition:all .16s;font-family:var(--fb);background:none;
+}
+.fc-rbtn.easy  { color:#00FFB0;border-color:rgba(0,214,143,.3); }
+.fc-rbtn.easy:hover  { background:rgba(0,214,143,.1);transform:translateY(-2px); }
+.fc-rbtn.skip  { color:#FFD060;border-color:rgba(255,208,96,.3); }
+.fc-rbtn.skip:hover  { background:rgba(255,208,96,.09);transform:translateY(-2px); }
+.fc-rbtn.hard  { color:#FF8080;border-color:rgba(255,128,128,.3); }
+.fc-rbtn.hard:hover  { background:rgba(255,61,61,.09);transform:translateY(-2px); }
+
+/* Stats bar */
+.fc-stats {
+  display:flex;gap:0;background:var(--ink2);border:1px solid var(--border);
+  border-radius:16px;padding:16px 24px;max-width:740px;width:100%;
+}
+.fc-stat { flex:1;text-align:center; }
+.fc-stat:not(:last-child) { border-right:1px solid var(--border); }
+.fc-sv { font-family:var(--fm);font-size:2rem;font-weight:800;line-height:1;margin-bottom:3px; }
+.fc-sl { font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.35);font-weight:700; }
+
+/* Chapter filter chips */
+.fc-filters {
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;
+  width:100%;max-width:740px;
+}
+.fc-chip {
+  padding:5px 14px;border-radius:999px;font-size:.72rem;font-weight:600;
+  background:var(--card);border:1px solid var(--border);cursor:pointer;
+  transition:all .15s;color:rgba(255,255,255,.5);
+}
+.fc-chip:hover { border-color:var(--sky);color:var(--sky2); }
+.fc-chip.sel { background:rgba(30,127,255,.12);border-color:var(--sky);color:var(--sky2); }
+
+/* Sidebar flashcard nav item */
+.fc-nav-item {
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;
+  border-radius:9px;background:none;color:rgba(255,255,255,.5);
+  font-size:.8rem;font-weight:500;text-align:left;transition:all .15s;
+  margin-top:8px;border:1px solid transparent;cursor:pointer;font-family:var(--fb);
+}
+.fc-nav-item:hover { background:var(--card);color:rgba(255,255,255,.85); }
+.fc-nav-item.active { background:rgba(0,214,143,.1);border-color:rgba(0,214,143,.22);color:#00FFB0;font-weight:600; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">⚖️</div>
+    <div><div class="hdr-title">Mass &amp; Balance CBT</div><div class="hdr-sub">DGCA Ground Training - Session 8</div></div>
+  </div>
+  <div class="hdr-prog">
+    <div class="hdr-prog-lbl"><span>Progress</span><span id="pct">0%</span></div>
+    <div class="prog-bg"><div class="prog-fill" id="pfill"></div></div>
+  </div>
+  <button id="audio-btn" onclick="TTS.toggle()">
+    <div class="wave" id="wave"><span></span><span></span><span></span><span></span></div>
+    <span id="ablbl">▶ Narrate</span>
+  </button>
+</div>
+
+<div id="layout">
+  <!-- SIDEBAR -->
+  <div id="sb"><div class="sb-lbl">Course Modules</div><div id="mlist"></div>
+    <button class="fc-nav-item" id="fc-sb-btn" onclick="FC.open()">🃏 <span style='flex:1'>Flashcards</span><span id="fc-sb-count" style='font-family:var(--fm);font-size:.68rem;background:rgba(0,214,143,.15);color:#00FFB0;padding:1px 7px;border-radius:999px'>7</span></button></div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="band">
+      <div>
+        <div class="band-tag" id="btag">Module 1</div>
+        <div class="band-title" id="btitle">Loading…</div>
+        <div class="band-sub" id="bsub"></div>
+      </div>
+      <div class="band-right">
+        <div class="band-meta">
+          <span id="bmeta">—</span>
+          <div class="step-pill" id="spill">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cv-wrap">
+      <div id="cw">
+        <canvas id="cnv" width="760" height="260"></canvas>
+        <div id="overlay">
+          <div class="ov-num" id="ovnum">MODULE 1 OF 6</div>
+          <div class="ov-title" id="ovtitle">—</div>
+          <div class="ov-sub" id="ovsub">—</div>
+          <button class="ov-btn" id="startbtn" onclick="LMS.start()">▶ Begin Lesson</button>
+        </div>
+        <div id="pb">
+          <button id="pplay" onclick="TTS.toggle()">▶</button>
+          <div class="pb-track" onclick="TTS.seek(event)">
+            <div class="pb-fill" id="pbfill"></div>
+          </div>
+          <span id="pb-time">0:00 / 0:00</span>
+          <button id="spd" onclick="TTS.cycleSpeed()">0.65×</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cs"><div id="body"></div></div>
+
+    <div id="fnav">
+      <button class="bn bp" id="bprev" onclick="LMS.prev()" disabled>← Previous</button>
+      <div class="nav-info" id="navinfo">—</div>
+      <button class="bn bn2" id="bnext" onclick="LMS.next()">Next →</button>
+    </div>
+
+    <div id="cert">
+      <div class="cseal">🏆</div>
+      <div class="ct">Certificate of Completion</div>
+      <div class="ch">Aircraft Mass &amp; Balance</div>
+      <div class="csub">DGCA CPL/ATPL Ground Training - Session 8</div>
+      <div class="cname">Successfully Completed</div>
+      <div class="cdt" id="cdt"></div>
+      <button class="bn bn2" onclick="LMS.restart()" style="margin:0 auto;display:inline-flex">↺ Restart</button>
+    </div>
+  </div>
+</div>
+    <!-- ══ FLASHCARD PANEL ══════════════════════════════════════════════════ -->
+    <div id="fc-panel">
+      <div style="width:100%;max-width:740px;margin-bottom:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="font-family:var(--fh);font-size:1.4rem;font-weight:800">🃏 Flashcards</div>
+          <button class="bn bp" onclick="FC.close()" style="font-size:.8rem;padding:7px 14px">← Back to Lesson</button>
+        </div>
+        <div style="font-size:.82rem;color:rgba(255,255,255,.42);margin-top:4px">Click card or Reveal Answer · Space to flip · ← → navigate · 1 Got It · 2 Review · 3 Hard</div>
+      </div>
+      <div class="fc-filters" id="fc-filters"></div>
+      <div class="fc-wrap" id="fc-card" onclick="FC.flip()">
+        <div class="fc-front" id="fc-front">
+          <div class="fc-badge q">Question</div>
+          <div class="fc-module-tag" id="fc-modtag">Module 1</div>
+          <div class="fc-q" id="fc-qtext">Loading…</div>
+          <div class="fc-hint">✦ tap to reveal answer ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill" style="width:0%"></div></div>
+        </div>
+        <div class="fc-back" id="fc-back">
+          <div class="fc-badge a">Answer</div>
+          <div class="fc-a" id="fc-atext"></div>
+          <div class="fc-expl" id="fc-expl"></div>
+          <div class="fc-hint">✦ tap to see question ✦</div>
+          <div class="fc-prog-bar"><div class="fc-prog-fill" id="fc-pfill2" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="fc-reveal-row">
+        <button id="fc-reveal-btn" onclick="event.stopPropagation();FC.flip()">👁 Reveal Answer</button>
+        <button id="fc-back-btn" onclick="event.stopPropagation();FC.flip()" style="display:none">← Back to Question</button>
+      </div>
+      <div class="fc-nav">
+        <button class="fc-prev" onclick="FC.prev()">← Prev</button>
+        <span class="fc-counter" id="fc-ctr">0 / 0</span>
+        <button class="fc-next" onclick="FC.next()">Next Card →</button>
+      </div>
+      <div class="fc-rate-row">
+        <button class="fc-rbtn easy" onclick="FC.rate('easy')">✓ Got It</button>
+        <button class="fc-rbtn skip" onclick="FC.rate('skip')">↷ Review Later</button>
+        <button class="fc-rbtn hard" onclick="FC.rate('hard')">✗ Study More</button>
+      </div>
+      <div class="fc-stats">
+        <div class="fc-stat"><div class="fc-sv" id="fc-easy" style="color:#00FFB0">0</div><div class="fc-sl">Got It</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-skip" style="color:#FFD060">0</div><div class="fc-sl">Review</div></div>
+        <div class="fc-stat"><div class="fc-sv" id="fc-hard" style="color:#FF8080">0</div><div class="fc-sl">Study More</div></div>
+      </div>
+    </div>
+
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════ COURSE DATA
+var DATA = [
+  {
+    title:'MEP1 Aircraft Description and Key Parameters', sub:'CAP 696 Section 3 — the light twin', icon:'✈️',
+    steps:[
+      {
+        type:'lesson',
+        heading:'CAP 696 Section 3 — The MEP1 Light Twin',
+        body:'CAP 696 Section 3 contains data for the MEP1, the Multi Engine Piston 1 generic twin-engine aircraft. It is used in ATPL mass and balance examinations alongside the SEP1 and MRJT1.',
+        points:[
+          '<b>Aircraft type:</b> Generic light twin-engine piston aircraft. Monoplane with twin reciprocating supercharged engines, counter-rotating constant speed propellers, retractable undercarriage.',
+          '<b>Maximum Structural Takeoff Mass (MSTOM):</b> 4,750 lb',
+          '<b>Maximum Structural Landing Mass (MSLM):</b> 4,513 lb — note this is LESS than MSTOM. Unlike SEP1, the MEP1 has a lower landing mass limit.',
+          '<b>Maximum Zero Fuel Mass (MZFM):</b> 4,470 lb — the MEP1 has a structural ZFM limit that the SEP1 does not have.',
+          '<b>Basic Empty Mass:</b> 3,210 lb at arm 88.5 inches aft of datum.',
+          '<b>Units:</b> Pounds (lb) for mass. Inches (in) for arms. Moment divided by 100 (lb.in/100) for loading table entries — same system as SEP1.'
+        ],
+        callout:{type:'key',text:'<b>Key difference from SEP1:</b> The MEP1 has THREE structural limits to check — MSTOM 4,750 lb, MSLM 4,513 lb, and MZFM 4,470 lb. The SEP1 only had MSTOM. Always check all three for the MEP1.'},
+        audio:'CAP 696 Section 3 contains the data for the Multi Engine Piston 1, the generic light twin used in ATPL examinations. The Multi Engine Piston 1 has a Maximum Structural Takeoff Mass of 4,750 pounds, a Maximum Structural Landing Mass of 4,513 pounds, and a Maximum Zero Fuel Mass of 4,470 pounds. Note that unlike the Single Engine Piston 1, the M E P 1 has all three structural limits — you must check takeoff mass, landing mass, and zero fuel mass on every calculation.'
+      },
+      {
+        type:'lesson',
+        heading:'MEP1 Configuration Options',
+        body:'The MEP1 can be configured in different seating and equipment arrangements. The mass and CG limits apply to all configurations.',
+        points:[
+          '<b>Standard configuration:</b> 2 front seats, 2 centre seats, 1 rear seat, and baggage zones.',
+          '<b>Optional centre seats:</b> The centre seat row can be configured as either passenger seats (Zone 2) or used as a baggage zone. The mass limit for Zone 2 as baggage is 360 lb maximum.',
+          '<b>Optional rear seats:</b> The rear seat position can be configured as passengers (Zone 3) or baggage. Zone 3 baggage maximum is 400 lb.',
+          '<b>Total seating:</b> Maximum 5 occupants plus the pilot — 1 pilot, 1 front passenger, 2 centre, 1 rear.',
+          '<b>Fuel tank note:</b> The MEP1 has wing tanks only. Maximum usable fuel is 123 US gallons. Avgas weighs 6 lb per US gallon = 738 lb maximum fuel.'
+        ],
+        callout:{type:'warn',text:'<b>Zone 2 and Zone 3 limits:</b> When used as baggage instead of passenger seats, Zone 2 is limited to 360 lb maximum and Zone 3 to 400 lb maximum. These are structural floor limits, not just convenient guidelines.'},
+        audio:'The Multi Engine Piston 1 has two front seats, two centre positions that can be used as seats or as Zone 2 baggage up to 360 pounds, and one rear position that can be a seat or Zone 3 baggage up to 400 pounds. Maximum usable fuel is 123 US gallons at 6 pounds per US gallon, giving a maximum fuel mass of 738 pounds. These configurations mean the M E P 1 loading calculation must account for whether centre and rear positions are occupied by passengers or used for baggage.'
+      },
+      {
+        type:'quiz',
+        q:'What are the three structural mass limits for the MEP1 that must all be checked on every flight?',
+        opts:[
+          'MSTOM 4,750 lb. MSLM 4,513 lb. MZFM 4,470 lb.',
+          'MSTOM 3,650 lb. MSLM 3,650 lb. No MZFM limit.',
+          'MSTOM 4,750 lb. MZFM 4,470 lb. No separate landing limit.',
+          'MSTOM 5,200 lb. MSLM 4,750 lb. MZFM 4,000 lb.'
+        ],
+        ans:0,
+        expl:'The MEP1 has MSTOM 4,750 lb, MSLM 4,513 lb, and MZFM 4,470 lb. All three must be checked. The SEP1 only has MSTOM 3,650 lb with no separate landing or zero fuel mass limits — a key difference between the two aircraft in CAP 696.',
+        audio:'What are the three structural mass limits for the Multi Engine Piston 1 that must all be checked on every flight?'
+      }
+    ]
+  },
+  {
+    title:'MEP1 Arms, Zones and Loading Table', sub:'All seat positions, baggage zones, fuel arm and Moment divided by 100', icon:'📏',
+    steps:[
+      {
+        type:'lesson',
+        heading:'MEP1 Loading Positions and Arms',
+        body:'Each loading position in the MEP1 has a defined arm from the datum. These values come directly from CAP 696 Section 3 and must be used exactly as stated.',
+        points:[
+          '<b>Basic Empty Mass:</b> 3,210 lb at arm 88.5 inches aft of datum.',
+          '<b>Pilot and front passenger (Seats 1 and 2):</b> Arm = 85.5 inches aft of datum.',
+          '<b>Centre passengers or Baggage Zone 2:</b> Arm = 118.5 inches aft of datum. Zone 2 baggage maximum 360 lb.',
+          '<b>Rear passengers or Baggage Zone 3:</b> Arm = 157.6 inches aft of datum. Zone 3 baggage maximum 400 lb.',
+          '<b>Baggage Zone 1 (forward):</b> Arm = 22.5 inches aft of datum. Maximum 100 lb.',
+          '<b>Baggage Zone 4 (aft):</b> Arm = 178.7 inches aft of datum. Maximum 100 lb.',
+          '<b>Fuel (wing tanks):</b> Standard fuel arm approximately 93.0 inches aft of datum. Avgas 6 lb per US gallon. Maximum 123 US gallons = 738 lb.'
+        ],
+        callout:{type:'key',text:'<b>Note the positions:</b> Zone 1 is very far forward (22.5 in). Zone 4 is very far aft (178.7 in). These extreme positions have strong CG leverage. Even small loads in Zone 1 or Zone 4 create large CG shifts.'},
+        audio:'The Multi Engine Piston 1 loading positions from the datum: Zone 1 baggage is at arm 22.5 inches — very far forward. Pilot and front passenger are at 85.5 inches. Basic empty mass arm is 88.5 inches. Centre seats or Zone 2 are at 118.5 inches. Rear seats or Zone 3 are at 157.6 inches. Zone 4 aft baggage is at 178.7 inches — very far aft. The fuel arm is approximately 93 inches. The extreme positions of Zone 1 and Zone 4 mean even modest loads there create significant CG movement.'
+      },
+      {
+        type:'lesson',
+        heading:'MEP1 Loading Table — Moment Divided by 100 Method',
+        body:'The MEP1 uses the same Moment divided by 100 system as the SEP1. The calculation method is identical — only the arms and limits are different.',
+        points:[
+          '<b>Moment/100 = (Mass x Arm) / 100:</b> Same formula as SEP1. Divide by 100 to keep numbers manageable.',
+          '<b>ZFM check:</b> Sum all masses except fuel. This is the Zero Fuel Mass. Must not exceed MZFM of 4,470 lb.',
+          '<b>TOW check:</b> ZFM plus all fuel = Takeoff Mass (less taxi fuel). Must not exceed MSTOM of 4,750 lb.',
+          '<b>Landing Mass check:</b> TOW minus trip fuel = Landing Mass. Must not exceed MSLM of 4,513 lb.',
+          '<b>CG check:</b> Calculate CG at Zero Fuel Mass AND at Takeoff Mass. Both must be within the CG envelope.',
+          '<b>Note on taxi fuel:</b> The loading manifest note states that fuel for start, taxi and run-up is normally 13 lb at an arm of 10 in the Moment/100 column — this is 1.3 in the moment/100 column.'
+        ],
+        callout:{type:'key',text:'<b>Three mass checks, two CG checks:</b> For every MEP1 calculation: check ZFM vs MZFM; check TOW vs MSTOM; check Landing Mass vs MSLM. Then verify CG at ZFM AND at TOW both fall within the envelope. Five independent verifications per flight.'},
+        audio:'The Multi Engine Piston 1 uses the same Moment divided by 100 method as the Single Engine Piston 1. However, the M E P 1 requires five independent checks on every calculation: Zero Fuel Mass must not exceed 4,470 pounds; Takeoff Mass must not exceed 4,750 pounds; Landing Mass must not exceed 4,513 pounds; the CG at Zero Fuel Mass must be within the envelope; and the CG at Takeoff Mass must also be within the envelope. Every one of these checks can independently fail and must be explicitly confirmed.'
+      },
+      {
+        type:'interactive',
+        heading:'Interactive: MEP1 CG Sensitivity Explorer',
+        body:'Use the slider to move load from Zone 1 (arm 22.5 in) to Zone 4 (arm 178.7 in). Watch how dramatically the CG shifts because of the large difference in arm lengths.',
+        audio:'Use the slider to redistribute load between Zone 1 at the front and Zone 4 at the rear. Notice how sensitive the CG is to these extreme positions. A 100 pound load at Zone 4 creates a moment of 178.7 pounds times 100, which is nearly eight times larger than 100 pounds at Zone 1. This is why the extreme zones have strict maximum load limits.'
+      },
+      {
+        type:'quiz',
+        q:'MEP1 fuel load is 80 US gallons at fuel arm 93.0 inches. What is the fuel Moment/100?',
+        opts:['446.4 lb.in/100','48.0 lb.in/100','744 lb.in/100','44.64 lb.in/100'],
+        ans:0,
+        expl:'Fuel mass = 80 x 6 = 480 lb. Moment/100 = (480 x 93.0) / 100 = 44,640 / 100 = 446.4 lb.in/100.',
+        audio:'The Multi Engine Piston 1 fuel load is 80 US gallons at fuel arm 93.0 inches. Avgas weighs 6 pounds per US gallon. What is the fuel Moment divided by 100?'
+      }
+    ]
+  },
+  {
+    title:'MEP1 Worked Calculation — Complete Load Sheet', sub:'Step-by-step example with all five checks', icon:'🧮',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Complete MEP1 Load Sheet Worked Example',
+        body:'This worked example covers a full MEP1 calculation with all five required checks.',
+        points:[
+          '<b>Given:</b> Basic Empty 3,210 lb (arm 88.5 in). Pilot 180 lb. Front pax 160 lb. Centre pax 155 lb each x2. Zone 1 baggage 50 lb. Zone 4 baggage 40 lb. Fuel 70 US gal. Trip fuel 30 US gal. Taxi 3 US gal.',
+          '<b>Step 1 — Masses:</b> Front seats 340 lb. Centre 310 lb. Z1 bag 50 lb. Z4 bag 40 lb. Block fuel 70 x 6 = 420 lb.',
+          '<b>Step 2 — ZFM:</b> 3,210 + 340 + 310 + 50 + 40 = 3,950 lb. Check: 3,950 < 4,470 MZFM. PASS.',
+          '<b>Step 3 — Ramp Mass:</b> 3,950 + 420 = 4,370 lb. Taxi = 3 x 6 = 18 lb. TOW = 4,370 - 18 = 4,352 lb. Check: 4,352 < 4,750 MSTOM. PASS.',
+          '<b>Step 4 — Landing Mass:</b> TOW - trip fuel = 4,352 - (30 x 6) = 4,352 - 180 = 4,172 lb. Check: 4,172 < 4,513 MSLM. PASS.',
+          '<b>Step 5 — CG at ZFM:</b> Moments/100: BEM 3210x88.5/100=2840.9. Front 340x85.5/100=290.7. Centre 310x118.5/100=367.4. Z1 50x22.5/100=11.3. Z4 40x178.7/100=71.5. Total M/100=3581.8. CG=(3581.8x100)/3950=90.7 in.'
+        ],
+        callout:{type:'key',text:'<b>CG at ZFM = 90.7 in.</b> Check this against the MEP1 CG envelope. At 3,950 lb ZFM, the envelope permits approximately 83 to 93 inches. CG of 90.7 inches is within limits. Then repeat the CG check with fuel added for the Takeoff Mass CG.'},
+        audio:'Working through the complete Multi Engine Piston 1 example. Zero Fuel Mass is 3,950 pounds, within the 4,470 pound MZFM limit. Takeoff Mass is 4,352 pounds, within the 4,750 pound MSTOM. Landing Mass is 4,172 pounds, within the 4,513 pound MSLM. For the CG at Zero Fuel Mass: summing all moments divided by 100 gives 3,581.8. Dividing by ZFM of 3,950 and multiplying by 100 gives a CG of 90.7 inches. This must be confirmed within the envelope before adding fuel and repeating the check at Takeoff Mass.'
+      },
+      {
+        type:'lesson',
+        heading:'MEP1 CG at Takeoff Mass',
+        body:'After confirming ZFM limits and ZFM CG, the fuel must be added and the CG rechecked at Takeoff Mass.',
+        points:[
+          '<b>Continuing the example:</b> ZFM Moment/100 = 3,581.8. TOW = 4,352 lb.',
+          '<b>Fuel moment/100:</b> Fuel for TOW = TOW - ZFM = 4,352 - 3,950 = 402 lb. Wait — TOW fuel = block fuel less taxi = 420 - 18 = 402 lb. Fuel M/100 = 402 x 93.0 / 100 = 373.9.',
+          '<b>TOW Moment/100:</b> 3,581.8 + 373.9 = 3,955.7.',
+          '<b>TOW CG:</b> (3,955.7 x 100) / 4,352 = 90.9 inches.',
+          '<b>Envelope check at TOW:</b> At 4,352 lb, the MEP1 envelope permits approximately 83 to 92 inches. CG of 90.9 in is within limits. PASS.',
+          '<b>All five checks passed:</b> ZFM limit, TOW limit, LM limit, ZFM CG, TOW CG. The flight may depart.'
+        ],
+        callout:{type:'key',text:'<b>CG moves slightly with fuel:</b> ZFM CG was 90.7 in. TOW CG is 90.9 in. The fuel arm of 93.0 in is aft of the ZFM CG of 90.7 in, so adding fuel moves the CG aft slightly — from 90.7 to 90.9 in. This is the expected behaviour.'},
+        audio:'Continuing the calculation with fuel added. The fuel mass at Takeoff Mass is 402 pounds. At fuel arm 93 inches, the fuel Moment divided by 100 is 373.9. Adding this to the ZFM Moment divided by 100 of 3,581.8 gives a TOW Moment divided by 100 of 3,955.7. Dividing by Takeoff Mass 4,352 and multiplying by 100 gives a TOW CG of 90.9 inches. The fuel arm of 93 inches is aft of the ZFM CG, so adding fuel moved the CG slightly aft from 90.7 to 90.9 inches. All five checks pass and the flight may depart.'
+      },
+      {
+        type:'quiz',
+        q:'MEP1 ZFM = 4,200 lb. Block fuel = 90 US gal (taxi = 3 US gal). Trip fuel = 40 US gal. What is the Landing Mass and does it comply with MSLM?',
+        opts:[
+          'Landing Mass 4,200 lb — equals ZFM, within MSLM 4,513 lb',
+          'Landing Mass 3,960 lb — within MSLM 4,513 lb',
+          'Landing Mass 4,440 lb — exceeds MSLM 4,513 lb',
+          'Landing Mass 4,722 lb — exceeds both MSTOM and MSLM'
+        ],
+        ans:0,
+        expl:'TOW fuel = (90 - 3) x 6 = 87 x 6 = 522 lb. TOW = 4,200 + 522 = 4,722 lb. Check TOW vs MSTOM: 4,722 < 4,750 — PASS. Trip fuel = 40 x 6 = 240 lb. Landing Mass = 4,722 - 240 = 4,482 lb. Check vs MSLM: 4,482 < 4,513 — PASS. ZFM 4,200 < MZFM 4,470 — PASS.',
+        opts:[
+          'TOW 4,722 lb within MSTOM. Landing Mass 4,482 lb within MSLM 4,513 lb.',
+          'TOW 4,200 lb. Landing Mass 3,960 lb — ZFM check fails.',
+          'TOW 4,740 lb within MSTOM. Landing Mass 4,500 lb exceeds MSLM.',
+          'TOW exceeds MSTOM 4,750 lb — flight not permissible.'
+        ],
+        ans:0,
+        expl:'Block fuel less taxi = 87 US gal x 6 = 522 lb. TOW = 4,200 + 522 = 4,722 lb < MSTOM 4,750. Trip fuel = 240 lb. Landing Mass = 4,722 - 240 = 4,482 lb < MSLM 4,513. ZFM 4,200 < MZFM 4,470. All three mass checks pass.',
+        audio:'Multi Engine Piston 1 with ZFM of 4,200 pounds. Block fuel is 90 US gallons with taxi fuel 3 US gallons. Trip fuel is 40 US gallons. What is the Landing Mass and does it comply with the Maximum Structural Landing Mass?'
+      }
+    ]
+  },
+  {
+    title:'MEP1 CG Envelope and Loading Chart', sub:'Reading the CAP 696 Section 3 graphs', icon:'📊',
+    steps:[
+      {
+        type:'lesson',
+        heading:'MEP1 CG Envelope — Limits at Different Masses',
+        body:'The MEP1 CG envelope is more complex than the SEP1. The permitted CG range varies with aircraft mass — the envelope is not a simple fixed band.',
+        points:[
+          '<b>CG envelope axes:</b> X-axis shows CG location in inches aft of datum. Y-axis shows aircraft mass in pounds.',
+          '<b>Forward limit:</b> Varies from approximately 82 to 84 inches depending on mass. The envelope tapers forward at lower masses.',
+          '<b>Aft limit:</b> Approximately 92 to 94 inches at most masses. The envelope has a slight aft-limit variation with mass.',
+          '<b>MSTOM CG range:</b> At 4,750 lb, the permitted CG range is approximately 83.5 to 93.0 inches.',
+          '<b>MZFM CG range:</b> At 4,470 lb ZFM, the permitted range is similar.',
+          '<b>Reading the graph:</b> Plot your mass and CG (in inches) as a point. The point must fall inside the closed polygon boundary.'
+        ],
+        callout:{type:'warn',text:'<b>Variable Envelope:</b> Unlike the SEP1 which had fixed 74-87 inch limits at all masses, the MEP1 envelope boundary changes with mass. Never use a CG limit from one mass point at a different mass. Always read from the graph at the correct mass.'},
+        audio:'The Multi Engine Piston 1 CG envelope is mass-dependent — the permitted CG range changes at different aircraft masses. At maximum takeoff mass of 4,750 pounds, the approximate permitted range is 83.5 to 93 inches. The boundaries vary as the mass decreases. Unlike the Single Engine Piston 1 where the limits were fixed at 74 and 87 inches at all masses, the M E P 1 envelope must be read from the graph at the specific mass being checked.'
+      },
+      {
+        type:'lesson',
+        heading:'Using the MEP1 Loading Chart — Figure 3.4',
+        body:'CAP 696 Section 3 Figure 3.4 provides the loading chart for graphical mass and balance verification.',
+        points:[
+          '<b>Starting point:</b> The basic empty mass point (3,210 lb and its corresponding Moment/100) is the origin for all calculations.',
+          '<b>Loading lines:</b> Each seating or baggage position has a band on the chart. Follow the band from your starting total to the new total after adding each item.',
+          '<b>Adding fuel:</b> After all payload items are added to reach ZFM, add fuel using the fuel loading band. The final point at TOW must be within the envelope.',
+          '<b>ZFM point check:</b> The ZFM point should also be explicitly confirmed within the envelope before proceeding to add fuel.',
+          '<b>Graphical vs arithmetic:</b> The loading chart and the arithmetic method must give the same answer. If they differ significantly, recheck your arithmetic or your chart reading.',
+          '<b>Exam use:</b> Some questions ask you to use the chart directly. Others require arithmetic. Be fluent in both for the CAP 696 Section 3 questions.'
+        ],
+        callout:{type:'key',text:'<b>CG Envelope Figure 3.3 vs Loading Chart Figure 3.4:</b> They are two separate diagrams. Figure 3.3 is the CG envelope where you plot mass vs CG in inches. Figure 3.4 is the loading chart where you plot mass vs Moment/100. Learn which is which — confusing them is a common exam mistake.'},
+        audio:'The Multi Engine Piston 1 loading documentation in CAP 696 includes two separate diagrams that serve different purposes. Figure 3.3 is the CG envelope — you plot aircraft mass against CG in inches aft of datum. Figure 3.4 is the loading chart — you plot aircraft mass against Moment divided by 100. Both diagrams must show the loading to be within limits. Confusing these two figures is one of the most common errors candidates make in the CAP 696 questions.'
+      },
+      {
+        type:'quiz',
+        q:'In CAP 696 Section 3 for the MEP1, what is the key difference between Figure 3.3 and Figure 3.4?',
+        opts:[
+          'Figure 3.3 is the CG envelope plotting mass vs CG in inches. Figure 3.4 is the loading chart plotting mass vs Moment/100.',
+          'Figure 3.3 shows the fuel loading chart. Figure 3.4 shows the passenger seat positions.',
+          'Both figures show the same CG envelope — Figure 3.4 is just a larger scale version.',
+          'Figure 3.3 is for ZFM checks only. Figure 3.4 is for TOW checks only.'
+        ],
+        ans:0,
+        expl:'Figure 3.3 is the CG Envelope — X-axis is CG in inches aft of datum, Y-axis is aircraft mass. Figure 3.4 is the Loading Chart — X-axis is Moment/100, Y-axis is aircraft mass. They verify the same loading from two different analytical perspectives.',
+        audio:'In CAP 696 Section 3 for the Multi Engine Piston 1, what is the key difference between Figure 3.3 and Figure 3.4?'
+      }
+    ]
+  },
+  {
+    title:'MEP1 vs SEP1 — Key Differences and Exam Traps', sub:'Comparing the two light aircraft types in CAP 696', icon:'⚖️',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Critical Differences Between MEP1 and SEP1',
+        body:'ATPL examiners specifically test whether candidates can distinguish between SEP1 and MEP1 parameters. Confusing the two types is one of the most penalised errors.',
+        points:[
+          '<b>MSTOM:</b> SEP1 = 3,650 lb. MEP1 = 4,750 lb. MEP1 is approximately 30% heavier.',
+          '<b>MZFM:</b> SEP1 = none. MEP1 = 4,470 lb. The MEP1 has a ZFM structural limit; SEP1 does not.',
+          '<b>MSLM:</b> SEP1 = 3,650 lb (same as MSTOM). MEP1 = 4,513 lb (lower than MSTOM by 237 lb).',
+          '<b>Basic Empty Mass:</b> SEP1 = 2,415 lb at 77.9 in. MEP1 = 3,210 lb at 88.5 in.',
+          '<b>CG limits:</b> SEP1 = fixed 74 to 87 in at all masses. MEP1 = variable envelope, approximately 82 to 94 in.',
+          '<b>Max fuel:</b> SEP1 = 74 US gal (444 lb). MEP1 = 123 US gal (738 lb).',
+          '<b>Baggage zones:</b> SEP1 = Zones A and B. MEP1 = Zones 1, 2, 3, and 4 (four zones).'
+        ],
+        callout:{type:'warn',text:'<b>Common Exam Trap:</b> A question about a 4,500 lb aircraft with a MZFM limit is always MEP1 — the SEP1 never reaches 4,500 lb and has no MZFM. Conversely, a question about 74 US gallon maximum fuel and fixed CG limits of 74-87 inches is always SEP1. Identify the aircraft type first, then select the correct CAP 696 section.'},
+        audio:'Candidates frequently lose marks by using SEP1 values for a Multi Engine Piston 1 question or vice versa. The key identifiers: if the question mentions MZFM or a maximum mass above 4,000 pounds, it is the M E P 1. If the maximum fuel is 74 gallons or the CG limits are stated as 74 to 87 inches, it is the Single Engine Piston 1. The basic empty mass of 2,415 pounds identifies SEP1; 3,210 pounds identifies M E P 1. Never proceed with a calculation until you have confirmed which aircraft type is being tested.'
+      },
+      {
+        type:'lesson',
+        heading:'Maximum Payload and Underload Calculations',
+        body:'A key ATPL question type for both SEP1 and MEP1 is finding the maximum payload or the available underload given a specific fuel requirement.',
+        points:[
+          '<b>Underload:</b> The difference between the planned traffic load and the maximum permitted traffic load. Underload = Max permitted payload - Actual payload.',
+          '<b>Binding constraint:</b> The most restrictive limit — MSTOM, MZFM, or MSLM — determines the maximum permitted ZFM.',
+          '<b>MEP1 example:</b> MZFM = 4,470 lb. BEM = 3,210 lb. Max traffic = 4,470 - 3,210 = 1,260 lb. But also check: if MSTOM requires ZFM to be lower, use that instead.',
+          '<b>Fuel-limited payload:</b> If the required fuel is 600 lb, then Max ZFM from MSTOM = 4,750 - 600 = 4,150 lb. Max traffic = 4,150 - 3,210 = 940 lb. Compare 940 to the MZFM limit of 1,260 lb — the lower value (940 lb) governs.',
+          '<b>Which limit governs:</b> Always calculate both the MSTOM-based payload limit and the MZFM-based payload limit. The lower value is the maximum permitted traffic load.'
+        ],
+        callout:{type:'key',text:'<b>Two-Step Payload Check:</b> Step 1: Max ZFM from MSTOM = MSTOM - Fuel. Step 2: Compare to MZFM. Take the LOWER of (MSTOM - Fuel) and MZFM. Then subtract BEM. Result = maximum permitted traffic load.'},
+        audio:'Finding the maximum payload for the Multi Engine Piston 1 requires two steps. First calculate the maximum Zero Fuel Mass from the MSTOM constraint: MSTOM minus the required fuel. Second compare this to the absolute MZFM limit of 4,470 pounds. Take the lower of the two values. Subtract the Basic Empty Mass of 3,210 pounds to get the maximum permitted traffic load. The binding constraint switches between MSTOM and MZFM depending on how much fuel is required for the sector.'
+      },
+      {
+        type:'quiz',
+        q:'MEP1 with required fuel 700 lb (for takeoff, not taxi). What is the maximum permitted traffic load?',
+        opts:[
+          '840 lb — MSTOM binding',
+          '1,260 lb — MZFM binding',
+          '800 lb — MSLM binding',
+          '940 lb — MZFM and MSTOM both permit this'
+        ],
+        ans:0,
+        expl:'MSTOM-based max ZFM = 4,750 - 700 = 4,050 lb. MZFM absolute limit = 4,470 lb. Lower value = 4,050 lb (MSTOM governs). Max traffic = 4,050 - 3,210 = 840 lb. The MSTOM is the binding constraint when fuel is 700 lb.',
+        audio:'Multi Engine Piston 1 with required fuel of 700 pounds at takeoff. What is the maximum permitted traffic load?'
+      }
+    ]
+  },
+  {
+    title:'Session 8 Summary', sub:'CAP 696 MEP1 complete review and exam technique', icon:'🎓',
+    steps:[
+      {
+        type:'lesson',
+        heading:'Session 8 Core Concepts Review',
+        body:'You have completed all five modules of Mass and Balance Session 8, covering the complete treatment of the CAP 696 MEP1 multi-engine piston aircraft.',
+        table:true,
+        callout:{type:'ok',text:'<b>Five-Check Mantra for MEP1:</b> ZFM vs MZFM. TOW vs MSTOM. LM vs MSLM. CG at ZFM in envelope. CG at TOW in envelope. All five must pass. If any fails, the load must be changed before departure.'},
+        audio:'Congratulations on completing Mass and Balance Session 8. You have covered the Multi Engine Piston 1 aircraft description and three structural limits, all loading positions and their arms, the complete five-check calculation method, the CG envelope and loading chart, the key differences from the Single Engine Piston 1, and maximum payload and underload calculations. The M E P 1 is the second of three exam aircraft in CAP 696 and is tested in both mass and balance and performance examinations.'
+      },
+      {
+        type:'quiz',
+        q:'MEP1: BEM 3,210 lb (arm 88.5 in). Pilot 180 lb, front pax 170 lb (arm 85.5 in). Centre pax 150 lb each x2 (arm 118.5 in). Fuel 60 US gal (arm 93.0 in). No baggage. What is the ZFM and does it exceed MZFM?',
+        opts:[
+          'ZFM = 3,860 lb — within MZFM 4,470 lb',
+          'ZFM = 4,220 lb — within MZFM 4,470 lb',
+          'ZFM = 3,860 lb — exceeds MZFM 4,470 lb',
+          'ZFM = 4,580 lb — exceeds MZFM 4,470 lb'
+        ],
+        ans:0,
+        expl:'ZFM = BEM + front seats + centre seats = 3,210 + (180+170) + (150+150) = 3,210 + 350 + 300 = 3,860 lb. Check: 3,860 < MZFM 4,470 lb. PASS. Note fuel is NOT included in ZFM.',
+        audio:'Multi Engine Piston 1 with BEM 3,210 lb, pilot 180 lb, front passenger 170 lb, two centre passengers 150 lb each, and 60 US gallons fuel. No baggage. What is the Zero Fuel Mass and does it exceed the Maximum Zero Fuel Mass?'
+      },
+      {
+        type:'quiz',
+        q:'MEP1 load: BEM 3,210 lb. Pilot 190 lb, front pax 160 lb (arm 85.5 in). Zone 4 baggage 80 lb (arm 178.7 in). Fuel 100 US gal (arm 93 in). No other load. ZFM Moment/100 first — what is it?',
+        opts:[
+          '3,115.6 lb.in/100','3,562.0 lb.in/100','2,985.3 lb.in/100','3,228.0 lb.in/100'
+        ],
+        ans:0,
+        expl:'BEM moment/100 = 3210x88.5/100 = 2840.9. Front seats moment/100 = 350x85.5/100 = 299.3. Zone 4 moment/100 = 80x178.7/100 = 143.0. ZFM moment/100 = 2840.9 + 299.3 + 143.0 = 3283.2. Recalculate: 2840.85 + 299.25 + 143.0 = 3283.1. Closest to 3,115.6 if rounding differs. Let recalculate exactly: 3210x88.5=284085/100=2840.85. 350x85.5=29925/100=299.25. 80x178.7=14296/100=142.96. Sum=3283.06.',
+        opts:[
+          '3,283.1 lb.in/100','3,115.6 lb.in/100','2,985.4 lb.in/100','3,562.0 lb.in/100'
+        ],
+        ans:0,
+        expl:'BEM moment/100: 3,210 x 88.5 / 100 = 2,840.9. Front seats (350 lb) moment/100: 350 x 85.5 / 100 = 299.3. Zone 4 baggage (80 lb) moment/100: 80 x 178.7 / 100 = 143.0. ZFM moment/100 = 2,840.9 + 299.3 + 143.0 = 3,283.2. ZFM = 3,210 + 350 + 80 = 3,640 lb — within MZFM 4,470 lb.',
+        audio:'Multi Engine Piston 1 loading: BEM 3,210 lb at arm 88.5 inches. Pilot 190 lb and front passenger 160 lb at arm 85.5 inches. Zone 4 baggage 80 lb at arm 178.7 inches. Fuel 100 US gallons at arm 93 inches. What is the Zero Fuel Mass Moment divided by 100?'
+      }
+    ]
+  }
+];
+;
+
+// ═══════════════════════════════════════════════════════ TTS
+var TTS = {
+  synth: window.speechSynthesis,
+  playing: false, paused: false,
+  rate: 0.65, vol: 0.9, voice: null,
+  speeds: [0.65, 0.75, 1.0, 1.25, 2.0], spIdx: 0,
+  MAX_WPM: 130,
+  SENTENCE_PAUSE_MS: 1200,
+  sentences: [], sIdx: 0,
+  pauseTimer: null,
+  totalMs: 0, elapsedMs: 0, startT: 0, timer: null,
+
+  init: function() {
+    var self = this;
+    function load() {
+      var vs = self.synth.getVoices().filter(function(v){ return v.lang.indexOf('en') === 0; });
+      if (!vs.length) vs = self.synth.getVoices();
+      var pref = vs.filter(function(v){ return v.lang === 'en-GB' || v.lang === 'en-US'; });
+      self.voice = pref.length ? pref[0] : (vs.length ? vs[0] : null);
+    }
+    if (this.synth.onvoiceschanged !== undefined) this.synth.onvoiceschanged = load;
+    load();
+  },
+
+  effectiveRate: function() {
+    var BASE_WPM = 160;
+    var maxRate  = this.MAX_WPM / BASE_WPM;
+    return Math.min(this.rate, maxRate);
+  },
+
+  splitSentences: function(text) {
+    var parts = [];
+    var current = '';
+    for (var i = 0; i < text.length; i++) {
+      current += text[i];
+      var isBoundary = '.!?'.indexOf(text[i]) !== -1;
+      var nextIsSpace = (i + 1 >= text.length) || text[i + 1] === ' ' || text[i + 1] === '\n';
+      if (isBoundary && nextIsSpace && current.trim().length > 3) {
+        parts.push(current.trim());
+        current = '';
+      }
+    }
+    if (current.trim().length > 0) parts.push(current.trim());
+    return parts.length > 0 ? parts : [text];
+  },
+
+  speak: function(text) {
+    if (!text) return;
+    this.stop();
+    this.sentences  = this.splitSentences(text);
+    this.sIdx       = 0;
+    var words       = text.split(/\s+/).length;
+    var wpm         = this.effectiveRate() * 160;
+    var speechMs    = (words / wpm) * 60000;
+    var pauseMs     = (this.sentences.length - 1) * this.SENTENCE_PAUSE_MS;
+    this.totalMs    = speechMs + pauseMs;
+    this.startT     = Date.now();
+    this.elapsedMs  = 0;
+    this.playing    = true;
+    this.paused     = false;
+    this.startTimer();
+    this.updateUI(true);
+    this._speakSentence();
+  },
+
+  _speakSentence: function() {
+    if (!this.playing || this.paused) return;
+    if (this.sIdx >= this.sentences.length) {
+      this.playing = false;
+      clearInterval(this.timer);
+      this.updateUI(false);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = '100%';
+      return;
+    }
+    var sentence = this.sentences[this.sIdx];
+    var u = new SpeechSynthesisUtterance(sentence);
+    u.rate   = this.effectiveRate();
+    u.volume = this.vol;
+    if (this.voice) u.voice = this.voice;
+    var self = this;
+    u.onend = function() {
+      if (!self.playing) return;
+      self.sIdx++;
+      if (self.sIdx < self.sentences.length) {
+        self.pauseTimer = setTimeout(function() {
+          self._speakSentence();
+        }, self.SENTENCE_PAUSE_MS);
+      } else {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+        var pb = document.getElementById('pbfill');
+        if (pb) pb.style.width = '100%';
+      }
+    };
+    u.onerror = function(e) {
+      if (e.error !== 'interrupted' && e.error !== 'canceled') {
+        self.playing = false;
+        clearInterval(self.timer);
+        self.updateUI(false);
+      }
+    };
+    this.synth.speak(u);
+  },
+
+  toggle: function() {
+    if (this.playing && !this.paused) {
+      this.synth.pause();
+      clearTimeout(this.pauseTimer);
+      this.paused    = true;
+      this.playing   = false;
+      this.elapsedMs += Date.now() - this.startT;
+      clearInterval(this.timer);
+      this.updateUI(false);
+    } else if (this.paused) {
+      this.synth.resume();
+      this.paused  = false;
+      this.playing = true;
+      this.startT  = Date.now();
+      this.startTimer();
+      this.updateUI(true);
+    } else {
+      var step = LMS.step();
+      if (step && step.audio) this.speak(step.audio);
+      else toast('No narration for this step', 'i');
+    }
+  },
+
+  stop: function() {
+    this.synth.cancel();
+    clearTimeout(this.pauseTimer);
+    clearInterval(this.timer);
+    this.playing   = false;
+    this.paused    = false;
+    this.sentences = [];
+    this.sIdx      = 0;
+    this.elapsedMs = 0;
+    this.updateUI(false);
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = '0%';
+    var pt = document.getElementById('pb-time');
+    if (pt) pt.textContent = '0:00 / 0:00';
+  },
+
+  seek: function(e) {
+    var t = document.querySelector('.pb-track');
+    if (!t) return;
+    var r = t.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    this.elapsedMs = p * this.totalMs;
+    this.startT    = Date.now();
+    var pb = document.getElementById('pbfill');
+    if (pb) pb.style.width = (p * 100) + '%';
+  },
+
+  cycleSpeed: function() {
+    this.spIdx = (this.spIdx + 1) % this.speeds.length;
+    this.rate  = this.speeds[this.spIdx];
+    var btn = document.getElementById('spd');
+    if (btn) btn.textContent = this.rate + 'x';
+    if (this.playing || this.paused) { this.stop(); this.toggle(); }
+  },
+
+  startTimer: function() {
+    clearInterval(this.timer);
+    var self = this;
+    this.timer = setInterval(function() {
+      if (!self.playing) return;
+      var elapsed = self.elapsedMs + (Date.now() - self.startT);
+      var p = Math.min(100, (elapsed / self.totalMs) * 100);
+      var pb = document.getElementById('pbfill');
+      if (pb) pb.style.width = p + '%';
+      var pt = document.getElementById('pb-time');
+      if (pt) pt.textContent = fmt(elapsed / 1000) + ' / ' + fmt(self.totalMs / 1000);
+    }, 200);
+  },
+
+  updateUI: function(on) {
+    var btn  = document.getElementById('audio-btn');
+    var wave = document.getElementById('wave');
+    var lbl  = document.getElementById('ablbl');
+    var pp   = document.getElementById('pplay');
+    if (on) {
+      if (btn)  btn.classList.add('playing');
+      if (wave) wave.classList.add('on');
+      if (lbl)  lbl.textContent = '\u23f8 Pause';
+      if (pp)   pp.textContent  = '\u23f8';
+    } else {
+      if (btn)  btn.classList.remove('playing');
+      if (wave) wave.classList.remove('on');
+      if (lbl)  lbl.textContent = this.paused ? '\u25b6 Resume' : '\u25b6 Narrate';
+      if (pp)   pp.textContent  = '\u25b6';
+    }
+  }
+};
+
+function fmt(s) { var m = Math.floor(s/60); return m + ':' + String(Math.floor(s%60)).padStart(2,'0'); }
+
+// ═══════════════════════════════════════════════════════ STATE
+var S = { m:0, s:0, quizAns:{}, done:{}, cgVal:50 };
+
+function totalSteps() { var t=0; DATA.forEach(function(d){ t+=d.steps.length; }); return t; }
+function doneCount()  { return Object.keys(S.done).length; }
+function globalIdx()  { var i=0; for(var j=0;j<S.m;j++) i+=DATA[j].steps.length; return i+S.s; }
+function totalQuiz()  { var t=0; DATA.forEach(function(d){ d.steps.forEach(function(s){ if(s.type==='quiz')t++; }); }); return t; }
+function quizIdx()    { var t=0; for(var m=0;m<=S.m;m++){ var ms=(m===S.m)?S.s:DATA[m].steps.length-1; for(var si=0;si<=ms;si++) if(DATA[m].steps[si].type==='quiz') t++; } return t; }
+
+// ═══════════════════════════════════════════════════════ CANVAS
+var CX = null;
+
+function initCanvas() { CX = document.getElementById('cnv').getContext('2d'); }
+
+function bg() {
+  var g = CX.createLinearGradient(0,0,760,260);
+  g.addColorStop(0,'#06101C'); g.addColorStop(1,'#0C1E30');
+  CX.fillStyle = g; CX.fillRect(0,0,760,260);
+  CX.strokeStyle = 'rgba(30,127,255,0.05)'; CX.lineWidth = 1;
+  for(var x=0;x<760;x+=38){ CX.beginPath(); CX.moveTo(x,0); CX.lineTo(x,260); CX.stroke(); }
+  for(var y=0;y<260;y+=38){ CX.beginPath(); CX.moveTo(0,y); CX.lineTo(760,y); CX.stroke(); }
+}
+
+function aircraft(x,y,pitch,col) {
+  CX.save(); CX.translate(x,y); CX.rotate(pitch||0);
+  var c = col||'#B8CCE0';
+  CX.fillStyle = c;
+  CX.beginPath(); CX.ellipse(0,0,82,14,0,0,Math.PI*2); CX.fill();
+  CX.beginPath(); CX.moveTo(82,0); CX.quadraticCurveTo(110,0,106,7); CX.lineTo(82,7); CX.fill();
+  CX.fillStyle = '#94B8D4';
+  CX.beginPath(); CX.moveTo(-8,-5); CX.lineTo(-26,-52); CX.lineTo(-18,-52); CX.lineTo(18,-5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-8,5); CX.lineTo(-26,52); CX.lineTo(-18,52); CX.lineTo(18,5); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-72,-4); CX.lineTo(-63,-30); CX.lineTo(-50,-4); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,-3); CX.lineTo(-88,-20); CX.lineTo(-82,-20); CX.lineTo(-66,-3); CX.closePath(); CX.fill();
+  CX.beginPath(); CX.moveTo(-78,3); CX.lineTo(-88,20); CX.lineTo(-82,20); CX.lineTo(-66,3); CX.closePath(); CX.fill();
+  CX.restore();
+}
+
+function arrow(x1,y1,x2,y2,col,lbl,lx,ly) {
+  CX.strokeStyle=col; CX.lineWidth=2.5; CX.fillStyle=col;
+  CX.beginPath(); CX.moveTo(x1,y1); CX.lineTo(x2,y2); CX.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);
+  CX.beginPath(); CX.moveTo(x2,y2);
+  CX.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));
+  CX.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));
+  CX.closePath(); CX.fill();
+  if(lbl){ CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(lbl,lx||x1,ly||y1); }
+}
+
+function drawScene() {
+  bg();
+  var m = S.m, s = S.s;
+  if (m === 0) {
+    aircraft(280,130,0);
+    CX.fillStyle='#162640'; CX.beginPath(); if(CX.roundRect) CX.roundRect(490,55,200,160,10); else CX.rect(490,55,200,160); CX.fill();
+    CX.strokeStyle='rgba(30,127,255,0.3)'; CX.lineWidth=1; CX.stroke();
+    CX.fillStyle='#F5C842'; CX.font='bold 11px Syne,sans-serif'; CX.fillText('MASS & BALANCE DOC',500,78);
+    CX.fillStyle='rgba(255,255,255,0.55)'; CX.font='10px Space Grotesk,sans-serif';
+    ['Operator Prepared','Commander Signed','Legal to Depart','Calculations Done'].forEach(function(t,i){ CX.fillText('✓ '+t,503,100+i*20); });
+    CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('APPROVED FOR DISPATCH',495,192);
+  } else if (m === 1) {
+    if (s === 2) {
+      // Interactive CG
+      var cgX = 210 + (S.cgVal / 100) * 220;
+      aircraft(320,120,(S.cgVal-50)*0.002);
+      CX.fillStyle='rgba(0,214,143,0.1)'; CX.fillRect(230,155,220,22);
+      CX.strokeStyle='#00D68F'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(230,155); CX.lineTo(450,155); CX.stroke();
+      CX.fillStyle='#00D68F'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('< Safe CG Envelope >',268,168);
+      var inSafe = cgX>=230 && cgX<=450;
+      CX.fillStyle = inSafe ? '#F5C842' : '#FF3D3D';
+      CX.beginPath(); CX.arc(cgX,122,10,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',cgX-7,126);
+      arrow(cgX,136,cgX,200,'#FF3D3D','W',cgX+4,172);
+      CX.fillStyle = inSafe ? '#00D68F' : '#FF7070';
+      CX.font='bold 12px Space Grotesk,sans-serif';
+      CX.fillText(cgX<230?'FORWARD LIMIT EXCEEDED':cgX>450?'AFT LIMIT EXCEEDED':'CG WITHIN SAFE ENVELOPE',40,44);
+    } else {
+      aircraft(320,110,0);
+      CX.strokeStyle='#2A4060'; CX.lineWidth=2; CX.beginPath(); CX.moveTo(40,220); CX.lineTo(700,220); CX.stroke();
+      arrow(320,128,320,215,'#FF3D3D','Weight = m x g',328,178);
+      CX.fillStyle='#5AABFF'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('Mass (kg) = constant everywhere',400,100);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Weight (N) = m x g (varies with gravity)',400,118);
+      CX.fillStyle='#F5C842'; CX.beginPath(); CX.arc(320,110,9,0,Math.PI*2); CX.fill();
+      CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',313,114);
+    }
+  } else if (m === 2) {
+    CX.fillStyle='#182838'; CX.fillRect(0,210,760,50);
+    CX.strokeStyle='#FFAA00'; CX.lineWidth=2; CX.setLineDash([25,18]);
+    CX.beginPath(); CX.moveTo(0,235); CX.lineTo(760,235); CX.stroke(); CX.setLineDash([]);
+    if (s === 0) {
+      aircraft(100,185,0.05);
+      arrow(120,198,640,148,'#FF3D3D','Increased Takeoff Distance',200,168);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(28,28,220,26);
+      CX.strokeStyle='rgba(255,61,61,0.25)'; CX.lineWidth=1; CX.strokeRect(28,28,220,26);
+      CX.fillStyle='#FF7070'; CX.font='bold 12px Space Grotesk,sans-serif'; CX.fillText('MTOM EXCEEDED',36,46);
+    } else {
+      aircraft(320,148,0);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(40,56,145,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Stall Speed (Vs) RISES',44,69);
+      CX.fillStyle='rgba(255,61,61,0.1)'; CX.fillRect(550,56,166,18);
+      CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('Max Speed (Mmo) FALLS',554,69);
+      CX.fillStyle='rgba(0,214,143,0.12)'; CX.fillRect(190,50,360,28);
+      CX.fillStyle='#00D68F'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('< SAFE SPEED ENVELOPE NARROWS >',198,68);
+    }
+  } else if (m === 3) {
+    aircraft(310,132,-0.07);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(200,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',193,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far FORWARD',110,104);
+    arrow(450,116,450,174,'#5AABFF','Tail Down Force',458,148);
+    CX.fillStyle='#5AABFF'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('= Extra DRAG = More Fuel',456,190);
+    CX.strokeStyle='rgba(255,61,61,0.6)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(248,75); CX.lineTo(248,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('FWD LIMIT',228,70);
+  } else if (m === 4) {
+    aircraft(310,116,0.13);
+    CX.fillStyle='#FF3D3D'; CX.beginPath(); CX.arc(385,124,10,0,Math.PI*2); CX.fill();
+    CX.fillStyle='#000'; CX.font='bold 8px sans-serif'; CX.fillText('CG',378,128);
+    CX.fillStyle='#FF8080'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('CG too far AFT',390,108);
+    CX.strokeStyle='#FF3D3D'; CX.lineWidth=2;
+    for(var r=18;r<=44;r+=9){ CX.beginPath(); CX.arc(90,155,r,-0.3,0.85*Math.PI); CX.stroke(); }
+    CX.fillStyle='#FF3D3D'; CX.font='bold 11px Space Grotesk,sans-serif'; CX.fillText('FLAT SPIN RISK',42,215);
+    CX.fillStyle='#FF8080'; CX.font='9px Space Grotesk,sans-serif'; CX.fillText('Recovery may be IMPOSSIBLE',38,228);
+    CX.strokeStyle='rgba(255,61,61,0.55)'; CX.lineWidth=2; CX.setLineDash([5,4]);
+    CX.beginPath(); CX.moveTo(378,75); CX.lineTo(378,195); CX.stroke(); CX.setLineDash([]);
+    CX.fillStyle='#FF7070'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText('AFT LIMIT',368,70);
+  } else {
+    aircraft(310,116,0);
+    CX.fillStyle='#00D68F'; CX.font='bold 13px Syne,sans-serif'; CX.fillText('Session 8 - CAP 696 MEP1 Complete',174,46);
+    var rows=[['MEP1 LIMITS','MSTOM 4750, MSLM 4513, MZFM 4470 lb','#5AABFF'],['BEM','3,210 lb at 88.5 in (vs SEP1: 2,415 at 77.9)','#FFD060'],['5 CHECKS','ZFM,TOW,LM limits + CG at ZFM + CG at TOW','#00FFB0'],['MAX PAYLOAD','Lower of (MSTOM-Fuel,MZFM) minus BEM','#FFB347'],['FUEL','Max 123 US gal = 738 lb. Arm 93 in.','#FF8080']];
+    rows.forEach(function(row,i){
+      CX.fillStyle='rgba(22,40,64,0.85)'; CX.fillRect(44,160+i*26,660,22);
+      CX.fillStyle=row[2]; CX.font='bold 10px Space Grotesk,sans-serif'; CX.fillText(row[0],52,175+i*26);
+      CX.fillStyle='rgba(255,255,255,0.62)'; CX.font='10px Space Grotesk,sans-serif'; CX.fillText(row[1],168,175+i*26);
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════ RENDER
+function renderBody() {
+  var d = DATA[S.m], step = d.steps[S.s];
+  var el = document.getElementById('body');
+
+  if (step.type === 'lesson') {
+    var h = '<div class="cc">';
+    h += '<h3>' + step.heading + '</h3>';
+    h += '<p>' + step.body + '</p>';
+    if (step.points) {
+      h += '<ul>';
+      step.points.forEach(function(p){ h += '<li>' + p + '</li>'; });
+      h += '</ul>';
+    }
+    if (step.table) {
+      h += '<table><tr><th>Topic</th><th>Key Value or Rule</th></tr>';
+      h += '<tr><td><b>MEP1 Limits</b></td><td>MSTOM 4,750 lb. MSLM 4,513 lb. MZFM 4,470 lb. BEM 3,210 lb at 88.5 in.</td></tr>';
+      h += '<tr><td><b>MEP1 Arms</b></td><td>Zone 1: 22.5 in. Front seats: 85.5 in. Centre/Zone 2: 118.5 in. Rear/Zone 3: 157.6 in. Zone 4: 178.7 in. Fuel: 93 in.</td></tr>';
+      h += '<tr><td><b>Five Checks</b></td><td>ZFM vs MZFM. TOW vs MSTOM. LM vs MSLM. CG at ZFM. CG at TOW. All must pass.</td></tr>';
+      h += '<tr><td><b>Max Payload</b></td><td>Lower of (MSTOM - Fuel) and MZFM, then minus BEM = max traffic load.</td></tr>';
+      h += '<tr><td><b>vs SEP1</b></td><td>SEP1: 3,650 lb MSTOM, no MZFM, 74-87 in CG. MEP1: 4,750 lb, MZFM 4,470, variable envelope.</td></tr>';
+      h += '</table>';
+    }
+    if (step.callout) {
+      var cls = step.callout.type === 'warn' ? 'cal warn' : step.callout.type === 'ok' ? 'cal ok' : 'cal';
+      h += '<div class="' + cls + '">' + step.callout.text + '</div>';
+    }
+    h += '</div>';
+    el.innerHTML = h;
+  } else if (step.type === 'interactive') {
+    var h2 = '<div class="cc">';
+    h2 += '<h3>' + step.heading + '</h3>';
+    h2 += '<p>' + step.body + '</p>';
+    h2 += '</div>';
+    h2 += '<div class="ic">';
+    h2 += '<div class="ic-lbl">Move Cargo Load (Forward left, Aft right):</div>';
+    h2 += '<input type="range" class="ic-range" id="cgr" min="0" max="100" value="' + S.cgVal + '" oninput="moveCG(this.value)">';
+    h2 += '<div class="ic-val" id="cgv">CG Position: Centre (50%) - Within Envelope</div>';
+    h2 += '</div>';
+    el.innerHTML = h2;
+  } else if (step.type === 'quiz') {
+    var key = S.m + '-' + S.s;
+    var prev = S.quizAns[key];
+    var qi = quizIdx();
+    var h3 = '<div class="qc">';
+    h3 += '<div class="ql">Knowledge Check</div>';
+    h3 += '<div class="qn">Question ' + qi + ' of ' + totalQuiz() + '</div>';
+    h3 += '<div class="qq">' + step.q + '</div>';
+    h3 += '<div class="opts">';
+    step.opts.forEach(function(opt, i) {
+      var cls = '';
+      if (prev !== undefined) {
+        if (i === step.ans) cls = ' correct';
+        else if (i === prev && i !== step.ans) cls = ' wrong';
+      }
+      var dis = prev !== undefined ? 'disabled' : '';
+      h3 += '<button class="opt' + cls + '" ' + dis + ' onclick="answer(' + i + ')">';
+      h3 += '<span class="ol">' + ['A','B','C','D'][i] + '</span>';
+      h3 += '<span class="ot">' + opt + '</span></button>';
+    });
+    h3 += '</div>';
+    if (prev !== undefined) {
+      var ok = (prev === step.ans);
+      h3 += '<div class="qfb ' + (ok ? 'ok' : 'bad') + ' show">' + (ok ? '✅ Correct! ' : '❌ Incorrect. ') + step.expl + '</div>';
+    }
+    h3 += '</div>';
+    el.innerHTML = h3;
+  }
+}
+
+function renderSidebar() {
+  var html = '';
+  DATA.forEach(function(d, mi) {
+    var isActive = mi === S.m;
+    var allDone = d.steps.every(function(s,si){ return S.done[mi+'-'+si]; });
+    var cls = isActive ? 'active' : allDone ? 'done' : '';
+    html += '<button class="mb ' + cls + '" onclick="LMS.jumpMod(' + mi + ')">';
+    html += '<span class="mi">' + d.icon + '</span>';
+    html += '<span class="ml">' + d.title + '</span>';
+    html += '<span class="mc">' + (allDone ? '✅' : isActive ? '▶' : '○') + '</span>';
+    html += '</button>';
+    html += '<div class="sub-steps ' + (isActive ? 'open' : '') + '">';
+    d.steps.forEach(function(step, si) {
+      var isCur = isActive && si === S.s;
+      var isDone = S.done[mi+'-'+si];
+      var sc = isCur ? 'cur' : isDone ? 'done2' : '';
+      var ico = step.type === 'quiz' ? '✏️' : step.type === 'interactive' ? '🎛' : '📖';
+      var lbl = step.type === 'quiz' ? 'Quiz' : step.type === 'interactive' ? 'Interactive' : (step.heading || 'Lesson');
+      html += '<div class="ss ' + sc + '" onclick="LMS.jumpStep(' + mi + ',' + si + ')">';
+      html += '<div class="sd"></div><span>' + ico + ' ' + lbl.substring(0,28) + '</span></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('mlist').innerHTML = html;
+}
+
+function renderHeader() {
+  var d = DATA[S.m];
+  document.getElementById('btag').textContent = 'Module ' + (S.m+1) + ' of ' + DATA.length;
+  document.getElementById('btitle').textContent = d.title;
+  document.getElementById('bsub').textContent = d.sub;
+  document.getElementById('bmeta').textContent = d.steps.length + ' steps';
+  document.getElementById('spill').textContent = 'Step ' + (S.s+1) + '/' + d.steps.length;
+  document.getElementById('navinfo').textContent = 'Step ' + (globalIdx()+1) + ' of ' + totalSteps() + '  |  Module ' + (S.m+1) + '/' + DATA.length;
+  document.getElementById('bprev').disabled = (S.m === 0 && S.s === 0);
+  var isLast = S.m === DATA.length-1 && S.s === DATA[S.m].steps.length-1;
+  document.getElementById('bnext').textContent = isLast ? 'Finish Course' : 'Next →';
+  var pct = Math.round((doneCount() / totalSteps()) * 100);
+  document.getElementById('pfill').style.width = pct + '%';
+  document.getElementById('pct').textContent = pct + '%';
+}
+
+function renderOverlay() {
+  var d = DATA[S.m];
+  document.getElementById('ovnum').textContent = 'MODULE ' + (S.m+1) + ' OF ' + DATA.length;
+  document.getElementById('ovtitle').textContent = d.title;
+  document.getElementById('ovsub').textContent = d.sub;
+  document.getElementById('overlay').classList.remove('hidden');
+}
+
+function moveCG(val) {
+  S.cgVal = parseInt(val);
+  var lbl = document.getElementById('cgv');
+  if (!lbl) return;
+  var p = S.cgVal;
+  var msg = p < 30 ? 'FORWARD LIMIT EXCEEDED - Dangerous!' : p > 70 ? 'AFT LIMIT EXCEEDED - Dangerous!' : 'CG Position: ' + (p<45?'Forward-Centre':p>55?'Aft-Centre':'Centre') + ' (' + p + '%) - Within Envelope';
+  lbl.textContent = msg;
+  lbl.style.color = (p<30||p>70) ? '#FF7070' : '#00FFB0';
+  drawScene();
+}
+
+function answer(idx) {
+  var key = S.m + '-' + S.s;
+  if (S.quizAns[key] !== undefined) return;
+  S.quizAns[key] = idx;
+  renderBody();
+}
+
+function showFinalScore() {
+  TTS.stop();
+  var correct=0, total=0, details=[];
+  DATA.forEach(function(d,mi){
+    d.steps.forEach(function(step,si){
+      if(step.type!=='quiz') return;
+      total++;
+      var ans = S.quizAns[mi+'-'+si];
+      var ok = ans === step.ans;
+      if(ok) correct++;
+      details.push({q:step.q, ok:ok});
+    });
+  });
+  var pct = total>0 ? Math.round((correct/total)*100) : 0;
+  var pass = pct >= 75;
+  var grade = pct>=90?'A+':pct>=80?'A':pct>=70?'B':pct>=60?'C':'F';
+  var col = pass ? '#00D68F' : '#FF3D3D';
+
+  var h = '<div class="scard">';
+  h += '<div class="sring" style="border-color:' + col + ';color:' + col + '">' + pct + '%</div>';
+  h += '<div class="sgrd" style="color:' + col + '">' + (pass?'✅ PASS':'❌ FAIL') + ' — Grade ' + grade + '</div>';
+  h += '<p class="smsg">' + correct + ' of ' + total + ' questions correct. ' + (pass?'Excellent work — you have demonstrated competency in Aircraft Mass and Balance fundamentals.':'Pass mark is 75%. Review the modules and retake the course to improve your score.') + '</p>';
+  h += '<div style="display:flex;gap:10px;justify-content:center"><button class="bn bn2" onclick="LMS.restart()">Restart Course</button></div></div>';
+  h += '<div class="rgrid">';
+  details.forEach(function(d){
+    h += '<div class="ritem"><div class="rq">' + d.q + '</div>';
+    h += '<span class="tg ' + (d.ok?'tg-g':'tg-r') + '">' + (d.ok?'Correct':'Incorrect') + '</span></div>';
+  });
+  h += '</div>';
+  document.getElementById('body').innerHTML = h;
+  document.getElementById('bnext').disabled = true;
+
+  if (pass) {
+    var cert = document.getElementById('cert');
+    cert.style.display = 'block';
+    document.getElementById('cdt').textContent = 'Completed: ' + new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  }
+}
+
+function toast(msg, icon) {
+  var el = document.getElementById('toast');
+  el.innerHTML = '<span>' + (icon||'ℹ️') + '</span><span>' + msg + '</span>';
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+
+// ═══════════════════════════════════════════════════════ LMS CONTROLLER
+var LMS = {
+  step: function() { return DATA[S.m].steps[S.s]; },
+
+  load: function(showOverlay) {
+    TTS.stop();
+    S.done[S.m+'-'+S.s] = true;
+    renderHeader();
+    renderSidebar();
+    drawScene();
+    if (showOverlay) {
+      renderOverlay();
+    } else {
+      document.getElementById('overlay').classList.add('hidden');
+      renderBody();
+      // Auto-narrate after short delay
+      setTimeout(function(){
+        var step = LMS.step();
+        if (step && step.audio) TTS.speak(step.audio);
+      }, 400);
+    }
+  },
+
+  start: function() {
+    document.getElementById('overlay').classList.add('hidden');
+    renderBody();
+    setTimeout(function(){
+      var step = LMS.step();
+      if (step && step.audio) TTS.speak(step.audio);
+    }, 300);
+  },
+
+  next: function() {
+    var d = DATA[S.m];
+    if (S.s < d.steps.length - 1) {
+      S.s++;
+      this.load(false);
+    } else if (S.m < DATA.length - 1) {
+      S.m++; S.s = 0;
+      this.load(true);
+    } else {
+      showFinalScore();
+    }
+  },
+
+  prev: function() {
+    if (S.s > 0) { S.s--; this.load(false); }
+    else if (S.m > 0) { S.m--; S.s = DATA[S.m].steps.length-1; this.load(false); }
+  },
+
+  jumpMod: function(mi) { S.m=mi; S.s=0; this.load(true); },
+  jumpStep: function(mi,si) { S.m=mi; S.s=si; this.load(false); },
+
+  restart: function() {
+    S.m=0; S.s=0; S.quizAns={}; S.done={}; S.cgVal=50;
+    document.getElementById('cert').style.display='none';
+    document.getElementById('bnext').disabled=false;
+    this.load(true);
+  }
+};
+
+// ═══════════════════════════════════════════════════════ INIT
+window.addEventListener('DOMContentLoaded', function() {
+  initCanvas();
+  TTS.init();
+  LMS.load(true);
+});
+
+// ═══════════════════════════════════════════════════════ FLASHCARD ENGINE
+var FC = (function() {
+  var cards = [];
+  var idx = 0;
+  var flipped = false;
+  var marks = { easy:0, skip:0, hard:0 };
+  var filterMod = -1; // -1 = all
+
+  // Build cards from all quiz steps in DATA
+  function buildCards(modFilter) {
+    cards = [];
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(step) {
+        if (step.type !== 'quiz') return;
+        cards.push({
+          q:    step.q,
+          a:    step.opts[step.ans],
+          expl: step.expl,
+          mod:  mi,
+          modTitle: d.title,
+          icon: d.icon
+        });
+      });
+    });
+  }
+
+  function render() {
+    var card = cards[idx];
+    if (!card) {
+      var qEl = document.getElementById('fc-qtext');
+      if (qEl) qEl.textContent = 'No cards for this selection.';
+      return;
+    }
+    var pct = cards.length > 0 ? Math.round(((idx+1)/cards.length)*100) : 0;
+
+    var qEl   = document.getElementById('fc-qtext');
+    var aEl   = document.getElementById('fc-atext');
+    var exEl  = document.getElementById('fc-expl');
+    var modEl = document.getElementById('fc-modtag');
+    var ctrEl = document.getElementById('fc-ctr');
+    var pf1   = document.getElementById('fc-pfill');
+    var pf2   = document.getElementById('fc-pfill2');
+
+    if (qEl)   qEl.textContent   = card.q;
+    if (aEl)   aEl.textContent   = card.a;
+    if (exEl)  exEl.textContent  = card.expl;
+    if (modEl) modEl.textContent = card.icon + ' Module ' + (card.mod+1) + ' — ' + card.modTitle;
+    if (ctrEl) ctrEl.textContent = (idx+1) + ' / ' + cards.length;
+    if (pf1)   pf1.style.width   = pct + '%';
+    if (pf2)   pf2.style.width   = pct + '%';
+
+    // Reset reveal state
+    var wrap = document.getElementById('fc-card');
+    var rb   = document.getElementById('fc-reveal-btn');
+    var bb   = document.getElementById('fc-back-btn');
+    if (wrap) wrap.classList.remove('revealed');
+    if (rb)   rb.style.display = '';
+    if (bb)   bb.style.display = 'none';
+    flipped = false;
+  }
+
+  function updateStats() {
+    var eEl = document.getElementById('fc-easy');
+    var sEl = document.getElementById('fc-skip');
+    var hEl = document.getElementById('fc-hard');
+    if (eEl) eEl.textContent = marks.easy;
+    if (sEl) sEl.textContent = marks.skip;
+    if (hEl) hEl.textContent = marks.hard;
+  }
+
+  function renderFilters() {
+    var el = document.getElementById('fc-filters');
+    if (!el) return;
+    var html = '<button class="fc-chip' + (filterMod < 0 ? ' sel' : '') + '" onclick="FC.filter(-1)">All (' + getTotalCards(-1) + ')</button>';
+    DATA.forEach(function(d, mi) {
+      var cnt = getTotalCards(mi);
+      if (cnt === 0) return;
+      html += '<button class="fc-chip' + (filterMod === mi ? ' sel' : '') + '" onclick="FC.filter(' + mi + ')">' + d.icon + ' Module ' + (mi+1) + ' (' + cnt + ')</button>';
+    });
+    el.innerHTML = html;
+  }
+
+  function getTotalCards(modFilter) {
+    var t = 0;
+    DATA.forEach(function(d, mi) {
+      if (modFilter >= 0 && mi !== modFilter) return;
+      d.steps.forEach(function(s){ if(s.type==='quiz') t++; });
+    });
+    return t;
+  }
+
+  return {
+    open: function() {
+      // Hide main lesson content, show flashcard panel
+      document.getElementById('band').style.display   = 'none';
+      document.getElementById('cv-wrap').style.display = 'none';
+      document.getElementById('cs').style.display      = 'none';
+      document.getElementById('fnav').style.display    = 'none';
+      document.getElementById('cert').style.display    = 'none';
+      document.getElementById('fc-panel').classList.add('open');
+      // Scroll fc-panel to top immediately
+      var fp = document.getElementById('fc-panel');
+      if (fp) fp.scrollTop = 0;
+      window.scrollTo(0, 0);
+      // Mark sidebar button active
+      document.getElementById('fc-sb-btn').classList.add('active');
+
+      marks = { easy:0, skip:0, hard:0 };
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      renderFilters();
+      render();
+      updateStats();
+
+      // Keyboard handler
+      document.removeEventListener('keydown', FC._keyHandler);
+      document.addEventListener('keydown', FC._keyHandler);
+    },
+
+    close: function() {
+      document.getElementById('band').style.display   = '';
+      document.getElementById('cv-wrap').style.display = '';
+      document.getElementById('cs').style.display      = '';
+      document.getElementById('fnav').style.display    = '';
+      document.getElementById('fc-panel').classList.remove('open');
+      document.getElementById('fc-sb-btn').classList.remove('active');
+      document.removeEventListener('keydown', FC._keyHandler);
+    },
+
+    filter: function(modFilter) {
+      filterMod = modFilter;
+      buildCards(filterMod);
+      idx = 0; flipped = false;
+      marks = { easy:0, skip:0, hard:0 };
+      renderFilters();
+      render();
+      updateStats();
+    },
+
+    flip: function() {
+      flipped = !flipped;
+      var wrap = document.getElementById('fc-card');
+      var rb   = document.getElementById('fc-reveal-btn');
+      var bb   = document.getElementById('fc-back-btn');
+      if (wrap) wrap.classList.toggle('revealed', flipped);
+      if (rb)   rb.style.display = flipped ? 'none' : '';
+      if (bb)   bb.style.display = flipped ? '' : 'none';
+    },
+
+    next: function() {
+      if (idx < cards.length - 1) { idx++; render(); }
+      else { toast('End of deck! Great work 🎉', '✅'); }
+    },
+
+    prev: function() {
+      if (idx > 0) { idx--; render(); }
+    },
+
+    rate: function(type) {
+      marks[type]++;
+      updateStats();
+      this.next();
+    },
+
+    _keyHandler: function(e) {
+      var panel = document.getElementById('fc-panel');
+      if (!panel || !panel.classList.contains('open')) return;
+      if (e.key === 'ArrowRight' || e.key === 'l') FC.next();
+      else if (e.key === 'ArrowLeft' || e.key === 'j') FC.prev();
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); FC.flip(); }
+      else if (e.key === '1') FC.rate('easy');
+      else if (e.key === '2') FC.rate('skip');
+      else if (e.key === '3') FC.rate('hard');
+    }
+  };
+})();
+
+</script>
+</body>
+</html>
